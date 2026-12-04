@@ -14,12 +14,24 @@ class DuckDBService {
   private db: duckdb.AsyncDuckDB | null = null;
   private connection: duckdb.AsyncDuckDBConnection | null = null;
   private initialized = false;
+  private initializing: Promise<void> | null = null;
 
   async initialize() {
     if (this.initialized) {
       return;
     }
+    // Share one in-flight initialization: pages opened on a deep link (e.g. /?q=... or a
+    // profile) query before startup finishes, and a second concurrent init would spawn a
+    // second worker and abort the first wasm compile.
+    if (!this.initializing) {
+      this.initializing = this.doInitialize().finally(() => {
+        this.initializing = null;
+      });
+    }
+    return this.initializing;
+  }
 
+  private async doInitialize() {
     try {
       // Select a bundle based on browser checks
       const bundle = await duckdb.selectBundle(MANUAL_BUNDLES);
