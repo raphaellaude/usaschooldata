@@ -81,6 +81,7 @@ export class YearNotAvailableError extends Error {
 export class DataService {
   private dataDirectory: string;
   private availableYears = [
+    '2024-2025',
     '2023-2024',
     '2022-2023',
     '2021-2022',
