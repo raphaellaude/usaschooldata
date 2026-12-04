@@ -98,10 +98,12 @@ export class DataService {
    */
   private isYearNotAvailableError(error: any): boolean {
     const errorMessage = error?.message || error?.toString() || '';
-    return (
-      errorMessage.includes('No files found that match the pattern') &&
-      errorMessage.includes('school_year=')
-    );
+    // DuckDB < 2.0 reports "No files found that match the pattern"; DuckDB 2.0
+    // surfaces the HTTP 404 from the HEAD request instead.
+    const isMissingFile =
+      errorMessage.includes('No files found that match the pattern') ||
+      (errorMessage.includes('HTTP Error') && errorMessage.includes('404'));
+    return isMissingFile && errorMessage.includes('school_year=');
   }
 
   constructor() {

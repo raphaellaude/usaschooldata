@@ -32,7 +32,9 @@ class DuckDBService {
 
       // Create a connection
       this.connection = await this.db.connect();
-      await this.connection.query(`INSTALL httpfs; LOAD httpfs;`);
+      // Remote parquet files are read by duckdb-wasm's built-in HTTP filesystem. Loading the
+      // httpfs extension in DuckDB 2.0 replaces it with many small sequential range requests,
+      // which made the first directory search ~5x slower.
       await this.connection.query(`SET max_expression_depth TO 20;`);
       this.initialized = true;
       console.log('DuckDB initialized successfully');
