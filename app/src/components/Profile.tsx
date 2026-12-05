@@ -41,6 +41,7 @@ export default function Profile() {
   const [gradeData, setGradeData] = React.useState<{grade: string; student_count: number}[]>([]);
   const [copiedLink, setCopiedLink] = React.useState<string | null>(null);
   const summaryCardRef = React.useRef<HTMLDivElement>(null);
+  const summaryColumnRef = React.useRef<HTMLDivElement>(null);
 
   const {
     summary,
@@ -390,12 +391,14 @@ export default function Profile() {
                   latitude={directoryInfo.latitude as number}
                   longitude={directoryInfo.longitude as number}
                   insetRef={summaryCardRef}
+                  columnRef={summaryColumnRef}
                 />
               </React.Suspense>
             )}
           </div>
         )}
         <div
+          ref={summaryColumnRef}
           className={`relative max-w-5xl mx-auto px-6 py-4 ${showMap ? 'md:py-12 pointer-events-none' : ''}`}
         >
           <div

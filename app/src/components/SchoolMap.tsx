@@ -18,9 +18,16 @@ interface SchoolMapProps {
   latitude: number;
   longitude: number;
   insetRef?: RefObject<HTMLElement>;
+  columnRef?: RefObject<HTMLElement>;
 }
 
-export default function SchoolMap({ncessch, latitude, longitude, insetRef}: SchoolMapProps) {
+export default function SchoolMap({
+  ncessch,
+  latitude,
+  longitude,
+  insetRef,
+  columnRef,
+}: SchoolMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const dataDirectory = import.meta.env.VITE_DATA_DIRECTORY || '/path/to/data';
@@ -97,8 +104,13 @@ export default function SchoolMap({ncessch, latitude, longitude, insetRef}: Scho
       const overlaps =
         insetRect && insetRect.top < mapRect.bottom && insetRect.bottom > mapRect.top;
       const left = overlaps ? Math.max(0, insetRect.right - mapRect.left) : 0;
+      const column = columnRef?.current;
+      const columnRight = column
+        ? column.getBoundingClientRect().right - parseFloat(getComputedStyle(column).paddingRight)
+        : mapRect.right;
+      const right = overlaps ? Math.max(0, mapRect.right - columnRight) : 0;
       map.resize();
-      map.jumpTo({center: [longitude, latitude], padding: {left, top: 0, right: 0, bottom: 0}});
+      map.jumpTo({center: [longitude, latitude], padding: {left, top: 0, right, bottom: 0}});
     };
     centerBesideInset();
     const resizeObserver = new ResizeObserver(centerBesideInset);
@@ -127,7 +139,7 @@ export default function SchoolMap({ncessch, latitude, longitude, insetRef}: Scho
       resizeObserver.disconnect();
       map.remove();
     };
-  }, [ncessch, latitude, longitude, insetRef, dataDirectory, navigate]);
+  }, [ncessch, latitude, longitude, insetRef, columnRef, dataDirectory, navigate]);
 
   return <div ref={containerRef} className="h-full w-full" />;
 }
