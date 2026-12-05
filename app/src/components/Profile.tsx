@@ -1,5 +1,5 @@
 import React from 'react';
-import {useParams, useSearchParams} from 'react-router-dom';
+import {Link, useParams, useSearchParams} from 'react-router-dom';
 import {useDuckDB} from '../hooks/useDuckDB';
 import {useProfileData} from '../hooks/useProfileData';
 import {useSchoolDirectory} from '../hooks/useSchoolDirectory';
@@ -371,20 +371,19 @@ export default function Profile() {
     );
   };
 
-  const hasLocation = directoryInfo?.latitude != null && directoryInfo?.longitude != null;
-  const showMap = entityType === 'school' && (directoryLoading || hasLocation);
+  const hasLocation = directoryInfo?.bounds != null;
+  const showMap = directoryLoading || hasLocation;
 
   return (
     <div className="min-h-screen bg-white w-full">
       <header className="relative border-b border-gray-200 z-10">
         {showMap && (
           <div className="h-56 w-full bg-gray-100 md:absolute md:inset-0 md:h-auto">
-            {hasLocation && (
+            {directoryInfo?.bounds && (
               <React.Suspense fallback={null}>
                 <SchoolMap
-                  ncessch={ncesCode}
-                  latitude={directoryInfo.latitude as number}
-                  longitude={directoryInfo.longitude as number}
+                  ncesCode={ncesCode}
+                  bounds={directoryInfo.bounds}
                   insetRef={summaryCardRef}
                   columnRef={summaryColumnRef}
                 />
@@ -407,7 +406,7 @@ export default function Profile() {
             <h1 className="text-4xl font-display font-semibold text-gray-900 flex items-center gap-3 mb-2 group">
               {directoryLoading ? (
                 <span className="text-gray-400">Loading...</span>
-              ) : directoryInfo ? (
+              ) : directoryInfo?.sch_name ? (
                 <a
                   href="#"
                   className="hover:text-gray-600 inline-flex items-center gap-2"
@@ -441,6 +440,17 @@ export default function Profile() {
                 </a>
               </span>
               <span>School Year: {year}</span>
+              {entityType === 'school' && (
+                <span>
+                  District:{' '}
+                  <Link
+                    to={`/profiles/${ncesCode.slice(0, 7)}`}
+                    className="text-blue-600 hover:text-blue-800"
+                  >
+                    {ncesCode.slice(0, 7)}
+                  </Link>
+                </span>
+              )}
               {/* Directory Stats Grid */}
               {directoryInfo?.sch_type && (
                 <span>School Type: {directoryInfo.sch_type || 'N/A'}</span>
