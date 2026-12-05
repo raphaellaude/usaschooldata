@@ -71,7 +71,6 @@ const HistoricalEnrollmentChartInner = ({
 
   const margin = {top: 20, right: 0, bottom: 80, left: 50};
   const innerWidth = width - margin.left - margin.right;
-  const innerHeight = height - margin.top - margin.bottom;
 
   // Transform data based on current breakdown type
   const {chartData, demographicKeys, colorScale} = useMemo<{
@@ -197,6 +196,11 @@ const HistoricalEnrollmentChartInner = ({
     range: [0, innerWidth],
     padding: 0.2,
   });
+  const narrowBars = xScale.step() < 48;
+  if (narrowBars && breakdownType === 'none') {
+    margin.top = 50;
+  }
+  const innerHeight = height - margin.top - margin.bottom;
 
   const maxValue = useMemo(() => {
     if (breakdownType === 'none') {
@@ -283,7 +287,13 @@ const HistoricalEnrollmentChartInner = ({
                           <text
                             x={barX + barWidth / 2}
                             y={barY - 5}
-                            textAnchor="middle"
+                            textAnchor={narrowBars ? 'start' : 'middle'}
+                            dominantBaseline={narrowBars ? 'middle' : 'auto'}
+                            transform={
+                              narrowBars
+                                ? `rotate(-90 ${barX + barWidth / 2} ${barY - 5})`
+                                : undefined
+                            }
                             fontSize={14}
                             fontWeight={d.year === currentYear ? 'bold' : 'normal'}
                             fill="#333"
@@ -325,6 +335,11 @@ const HistoricalEnrollmentChartInner = ({
 
                           // Only show label if >= 7%
                           const shouldShowLabel = percentage >= 7;
+                          const label = isPercentStacked
+                            ? `${segmentValue.toFixed(1)}%`
+                            : segmentValue.toLocaleString();
+                          const labelX = bar.x + bar.width / 2;
+                          const labelY = bar.y + bar.height / 2;
 
                           return (
                             <Group key={`bar-stack-${barStack.index}-${bar.index}`}>
@@ -335,21 +350,23 @@ const HistoricalEnrollmentChartInner = ({
                                 width={bar.width}
                                 fill={bar.color}
                               />
-                              {shouldShowLabel && bar.height > 15 && (
-                                <text
-                                  x={bar.x + bar.width / 2}
-                                  y={bar.y + bar.height / 2}
-                                  textAnchor="middle"
-                                  dominantBaseline="middle"
-                                  fontSize={12}
-                                  fill="white"
-                                  pointerEvents="none"
-                                >
-                                  {isPercentStacked
-                                    ? `${segmentValue.toFixed(1)}%`
-                                    : segmentValue.toLocaleString()}
-                                </text>
-                              )}
+                              {shouldShowLabel &&
+                                bar.height > (narrowBars ? label.length * 7 + 4 : 15) && (
+                                  <text
+                                    x={labelX}
+                                    y={labelY}
+                                    textAnchor="middle"
+                                    dominantBaseline="middle"
+                                    transform={
+                                      narrowBars ? `rotate(-90 ${labelX} ${labelY})` : undefined
+                                    }
+                                    fontSize={12}
+                                    fill="white"
+                                    pointerEvents="none"
+                                  >
+                                    {label}
+                                  </text>
+                                )}
                             </Group>
                           );
                         })
@@ -396,6 +413,9 @@ const HistoricalEnrollmentChartInner = ({
                     // Show shortened year format (e.g., "2023-2024" -> "23-24")
                     const parts = (value as string).split('-');
                     if (parts.length === 2) {
+                      if (narrowBars) {
+                        return parts[0].slice(2);
+                      }
                       return `${parts[0].slice(2)}-${parts[1].slice(2)}`;
                     }
                     return value as string;
