@@ -10,6 +10,8 @@ const MANUAL_BUNDLES: duckdb.DuckDBBundles = {
   },
 };
 
+export const ATTACH_LAKE = `ATTACH IF NOT EXISTS '${import.meta.env.VITE_DATA_DIRECTORY}/catalog.duckdb' AS lake (READ_ONLY);`;
+
 class DuckDBService {
   private db: duckdb.AsyncDuckDB | null = null;
   private connection: duckdb.AsyncDuckDBConnection | null = null;
@@ -49,9 +51,7 @@ class DuckDBService {
       // which made the first directory search ~5x slower.
       await this.connection.query(`SET max_expression_depth TO 20;`);
       try {
-        await this.connection.query(
-          `ATTACH '${import.meta.env.VITE_DATA_DIRECTORY}/catalog.duckdb' AS lake (READ_ONLY);`
-        );
+        await this.connection.query(ATTACH_LAKE);
       } catch (error) {
         console.error('Failed to attach data catalog:', error);
       }

@@ -11,6 +11,7 @@ import {useDuckDB} from './useDuckDB';
 export interface ProfileData {
   summary: SchoolSummary | DistrictSummary | null;
   membershipData: any[];
+  membershipSQL: string;
   isLoading: boolean;
   error: string | null;
   yearNotAvailable: boolean;
@@ -25,6 +26,7 @@ export function useProfileData(
 ): ProfileData {
   const [summary, setSummary] = useState<SchoolSummary | DistrictSummary | null>(null);
   const [membershipData, setMembershipData] = useState<any[]>([]);
+  const [membershipSQL, setMembershipSQL] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [yearNotAvailable, setYearNotAvailable] = useState(false);
@@ -66,14 +68,16 @@ export function useProfileData(
           dataService.querySchoolMembership(entityCode, options),
         ]);
         setSummary(summaryData);
-        setMembershipData(membershipResults);
+        setMembershipData(membershipResults.rows);
+        setMembershipSQL(membershipResults.sql);
       } else if (entityType === 'district') {
         const [summaryData, membershipResults] = await Promise.all([
           dataService.getDistrictSummary(entityCode, options),
           dataService.queryDistrictMembership(entityCode, options),
         ]);
         setSummary(summaryData);
-        setMembershipData(membershipResults);
+        setMembershipData(membershipResults.rows);
+        setMembershipSQL(membershipResults.sql);
       }
     } catch (err) {
       if (err instanceof YearNotAvailableError) {
@@ -94,6 +98,7 @@ export function useProfileData(
   return {
     summary,
     membershipData,
+    membershipSQL,
     isLoading,
     error,
     yearNotAvailable,

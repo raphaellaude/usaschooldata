@@ -259,7 +259,11 @@ const HistoricalEnrollmentChartInner = ({
         />
       </div>
 
-      <CopyableWrapper data={exportData} filename={exportFilename}>
+      <CopyableWrapper
+        data={exportData}
+        filename={exportFilename}
+        sql={historicalData.sql[breakdownType]}
+      >
         <div className="pb-8">
           {/* Chart */}
           <div style={{minHeight: '500px'}}>
