@@ -424,6 +424,13 @@ export default function Profile() {
                 `${entityType === 'district' ? 'District' : 'School'} Profile`
               )}
             </h1>
+            {directoryInfo?.street_address && (
+              <p className="text-gray-600 mb-2">
+                {directoryInfo.street_address}, {directoryInfo.city}, {directoryInfo.state_code}{' '}
+                {directoryInfo.zip_code}
+                {directoryInfo.county_name && ` · ${directoryInfo.county_name}`}
+              </p>
+            )}
             <div
               className={`grid text-sm text-gray-500 ${showMap ? 'sm:grid-cols-2' : 'lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1'}`}
             >
@@ -447,7 +454,7 @@ export default function Profile() {
                     to={`/profiles/${ncesCode.slice(0, 7)}`}
                     className="text-blue-600 hover:text-blue-800"
                   >
-                    {ncesCode.slice(0, 7)}
+                    {directoryInfo?.lea_name || ncesCode.slice(0, 7)}
                   </Link>
                 </span>
               )}
@@ -462,11 +469,6 @@ export default function Profile() {
                 <span>Charter School: {directoryInfo.charter || 'N/A'}</span>
               )}
               {directoryInfo?.sy_status && <span>Status: {directoryInfo.sy_status || 'N/A'}</span>}
-              {directoryInfo && directoryInfo.city && directoryInfo.state_name && (
-                <span>
-                  Location: {directoryInfo.city}, {directoryInfo.state_name}
-                </span>
-              )}
             </div>
 
             {/* Grade Band Visualization */}

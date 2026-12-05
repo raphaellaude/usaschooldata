@@ -96,6 +96,8 @@ def directory(school_year: list[str]):
                 d.*,
                 g.latitude,
                 g.longitude,
+                g.county_code,
+                g.county_name,
                 g.school_year AS geocode_school_year,
             FROM '{DIRECTORY}/directory/*.parquet' d
             LEFT JOIN '{DIRECTORY}/geocode/*.parquet' g USING (ncessch)
