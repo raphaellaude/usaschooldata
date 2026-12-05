@@ -295,6 +295,18 @@ def catalog():
         "CREATE TABLE school_years AS SELECT unnest($1::VARCHAR[]) AS school_year",
         [school_years],
     )
+    conn.execute(f"""
+    CREATE VIEW directory AS
+    SELECT * FROM read_parquet('{DATA_URL}/directory.parquet')
+    """)
+    geocode_urls = [
+        f"{DATA_URL}/{f.relative_to(DIRECTORY)}"
+        for f in sorted(Path(DIRECTORY).glob("geocode/*.parquet"))
+    ]
+    conn.execute(f"""
+    CREATE VIEW geocode AS
+    SELECT * FROM read_parquet({geocode_urls})
+    """)
     conn.close()
 
 
