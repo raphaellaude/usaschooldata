@@ -48,6 +48,13 @@ class DuckDBService {
       // httpfs extension in DuckDB 2.0 replaces it with many small sequential range requests,
       // which made the first directory search ~5x slower.
       await this.connection.query(`SET max_expression_depth TO 20;`);
+      try {
+        await this.connection.query(
+          `ATTACH '${import.meta.env.VITE_DATA_DIRECTORY}/catalog.duckdb' AS lake (READ_ONLY);`
+        );
+      } catch (error) {
+        console.error('Failed to attach data catalog:', error);
+      }
       this.initialized = true;
       console.log('DuckDB initialized successfully');
     } catch (error) {
