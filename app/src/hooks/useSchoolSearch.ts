@@ -12,6 +12,7 @@ export interface SchoolSearchResult {
   sch_level: string;
   charter: string;
   school_year: string;
+  is_open: boolean;
 }
 
 export interface SearchFilters {
@@ -20,6 +21,7 @@ export interface SearchFilters {
   schoolType?: number;
   schoolLevel?: string;
   charter?: string;
+  includeClosed?: boolean;
 }
 
 export function useSchoolSearch(
@@ -52,13 +54,14 @@ export function useSchoolSearch(
           sch_type,
           sch_level,
           charter,
-          school_year
+          school_year,
+          sy_status IN (1, 3, 4, 5, 8) AND school_year = max(school_year) OVER () AS is_open
         FROM read_parquet('${dataDirectory}/directory.parquet')
         WHERE school_year_no = 1
       )
       SELECT * FROM schools
       UNION ALL BY NAME
-      SELECT d.leaid AS ncessch, d.name AS sch_name, s.state_code, s.school_year
+      SELECT d.leaid AS ncessch, d.name AS sch_name, s.state_code, s.school_year, true AS is_open
       FROM read_parquet('${dataDirectory}/districts.parquet') d
       LEFT JOIN (
         SELECT left(ncessch, 2) AS fips, any_value(state_code) AS state_code, max(school_year) AS school_year
@@ -99,6 +102,10 @@ export function useSchoolSearch(
         filterConditions.push(`charter = '${sanitizeQuery(searchFilters.charter)}'`);
       }
 
+      if (!searchFilters.includeClosed) {
+        filterConditions.push('is_open');
+      }
+
       const whereClause =
         filterConditions.length > 0 ? `WHERE ${filterConditions.join(' AND ')}` : '';
 
@@ -110,7 +117,8 @@ export function useSchoolSearch(
         sch_type,
         sch_level,
         charter,
-        school_year
+        school_year,
+        is_open
       FROM school_directory
       ${whereClause}
       ORDER BY length(ncessch), sch_name

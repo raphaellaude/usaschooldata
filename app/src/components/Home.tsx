@@ -161,6 +161,7 @@ export default function Home() {
             >
               {info.getValue()}
             </Link>
+            {!info.row.original.is_open && <span className="text-xs text-gray-500">Closed</span>}
           </span>
         ),
       }),
@@ -295,6 +296,16 @@ export default function Home() {
                 <option value="Yes">Charter schools</option>
                 <option value="No">Non-charter schools</option>
               </select>
+              <label className="flex items-center gap-1.5 text-sm text-gray-700">
+                <input
+                  type="checkbox"
+                  checked={filters.includeClosed || false}
+                  onChange={e =>
+                    setFilters(prev => ({...prev, includeClosed: e.target.checked || undefined}))
+                  }
+                />
+                Include closed schools
+              </label>
             </div>
 
             {/* Filter chips row */}
