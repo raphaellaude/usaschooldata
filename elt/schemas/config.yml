@@ -472,3 +472,64 @@ directory:
       UGOFFERED: grade_ug
       AEOFFERED: grade_ae
       # no nogrades column
+geocode:
+  sy2425:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_2425.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy2324:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_2324.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy2223:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_2223.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy2122:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_2122.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy2021:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_2021.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy1920:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_1920.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy1819:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_1819.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy1718:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_1718.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy1617:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_1617.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT: latitude
+      LON: longitude
+  sy1516:
+    zip_name: EDGE_GEOCODE_PUBLICSCH_1516.zip
+    mapping:
+      NCESSCH: ncessch
+      LAT1516: latitude
+      LON1516: longitude

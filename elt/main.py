@@ -1,4 +1,5 @@
 import os
+import subprocess
 import click
 import duckdb
 import yaml
@@ -8,11 +9,12 @@ from elt.constants import (
     SQL_DIR,
     SCHEMAS_DIR,
     MEMBERSHIP_ALL_YEARS,
+    GEOCODE_ALL_YEARS,
     DIRECTORY,
     DATA_URL,
 )
 from pathlib import Path
-from elt.utils import get_all_csvs_in_zip, clean_csv_to_utf8
+from elt.utils import get_all_csvs_in_zip, clean_csv_to_utf8, recursive_unzip
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -87,11 +89,113 @@ def directory(school_year: list[str]):
         SELECT
             *,
             ROW_NUMBER() OVER (PARTITION BY ncessch ORDER BY school_year DESC) as school_year_no
-        FROM '{DIRECTORY}/directory/*.parquet'
+        FROM (
+            SELECT
+                d.*,
+                g.latitude,
+                g.longitude,
+                g.school_year AS geocode_school_year,
+            FROM '{DIRECTORY}/directory/*.parquet' d
+            LEFT JOIN '{DIRECTORY}/geocode/*.parquet' g USING (ncessch)
+            QUALIFY ROW_NUMBER() OVER (
+                PARTITION BY d.ncessch, d.school_year
+                ORDER BY abs(left(d.school_year, 4)::INT - left(g.school_year, 4)::INT), g.school_year DESC
+            ) = 1
+        )
         ORDER BY school_year DESC, ncessch
     ) TO '{DIRECTORY}/directory.parquet'
     """
     conn.execute(combine_sql)
+
+
+@cli.command(name="geocode")
+@click.option(
+    "-y",
+    "--school-year",
+    type=str,
+    multiple=True,
+    default=GEOCODE_ALL_YEARS,
+    required=False,
+)
+def geocode(school_year: list[str]):
+    conn = duckdb.connect(":memory:")
+    conn.execute("INSTALL spatial; LOAD spatial;")
+
+    with open(str(SCHEMAS_DIR / "config.yml")) as f:
+        config = yaml.safe_load(f.read())
+
+    os.makedirs(f"{DIRECTORY}/geocode", exist_ok=True)
+
+    for yr in school_year:
+        logger.info(f"processing {yr}")
+        year_config = config["geocode"][yr]
+        zip_path = Path(DIRECTORY) / "raw" / "edge" / year_config["zip_name"]
+        dest_dir = Path("/tmp") / zip_path.stem
+        recursive_unzip(zip_path, dest_dir=dest_dir)
+        dbf_path = next(dest_dir.glob("**/*.dbf"))
+        logger.info(f"Found DBF: {dbf_path}")
+
+        columns = ",\n".join(
+            f'"{col}" AS {alias}' for col, alias in year_config["mapping"].items()
+        )
+        conn.execute(f"""
+        COPY (
+            SELECT
+                {columns},
+                '20{yr[2:4]}-20{yr[4:6]}' AS school_year,
+            FROM st_read('{dbf_path}')
+            WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+            ORDER BY ncessch
+        ) TO '{DIRECTORY}/geocode/edge_publicsch_{yr}.parquet' (
+            FORMAT parquet,
+            COMPRESSION snappy
+        );
+        """)
+
+
+@cli.command(name="tiles")
+def tiles():
+    conn = duckdb.connect(":memory:")
+    conn.execute("INSTALL spatial; LOAD spatial;")
+
+    geojson_path = "/tmp/schools.geojsonseq"
+    os.makedirs(f"{DIRECTORY}/tiles", exist_ok=True)
+
+    conn.execute(f"""
+    COPY (
+        SELECT
+            ncessch,
+            sch_name,
+            sch_level,
+            school_year,
+            ST_Point(longitude, latitude) AS geom,
+        FROM '{DIRECTORY}/directory.parquet'
+        WHERE school_year_no = 1 AND latitude IS NOT NULL
+        ORDER BY ncessch
+    ) TO '{geojson_path}' (FORMAT GDAL, DRIVER 'GeoJSONSeq');
+    """)
+
+    subprocess.run(
+        [
+            "tippecanoe",
+            "--force",
+            "--quiet",
+            "--output",
+            f"{DIRECTORY}/tiles/schools.pmtiles",
+            "--layer",
+            "schools",
+            "--minimum-zoom",
+            "0",
+            "--maximum-zoom",
+            "12",
+            "--drop-rate",
+            "1",
+            "--drop-densest-as-needed",
+            "--extend-zooms-if-still-dropping",
+            geojson_path,
+        ],
+        check=True,
+    )
 
 
 @cli.command(name="membership")

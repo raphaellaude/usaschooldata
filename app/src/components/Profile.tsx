@@ -13,6 +13,8 @@ import GradeBand from './GradeBand';
 import {DEFAULT_SCHOOL_YEAR} from '../constants';
 import {Link1Icon, ExternalLinkIcon} from '@radix-ui/react-icons';
 
+const SchoolMap = React.lazy(() => import('./SchoolMap'));
+
 export default function Profile() {
   const {id} = useParams<{
     id: string;
@@ -133,6 +135,21 @@ export default function Profile() {
               <div className="text-6xl font-bold text-gray-900">
                 {summary.totalEnrollment?.toLocaleString() || 'N/A'}
               </div>
+              {entityType === 'school' &&
+                directoryInfo?.latitude != null &&
+                directoryInfo?.longitude != null && (
+                  <div className="mt-8">
+                    <React.Suspense
+                      fallback={<div className="h-[260px] w-full rounded-lg bg-gray-50" />}
+                    >
+                      <SchoolMap
+                        ncessch={ncesCode}
+                        latitude={directoryInfo.latitude}
+                        longitude={directoryInfo.longitude}
+                      />
+                    </React.Suspense>
+                  </div>
+                )}
             </div>
 
             {entityType === 'district' && (

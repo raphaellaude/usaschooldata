@@ -18,6 +18,7 @@ MEMBERSHIP_ALL_YEARS = [
     "sy1516",
     "sy1415",
 ]
+GEOCODE_ALL_YEARS = [yr for yr in MEMBERSHIP_ALL_YEARS if yr != "sy1415"]
 DIRECTORY = os.environ.get("DIRECTORY")
 BUCKET_NAME = os.environ.get("BUCKET_NAME")
 DATA_URL = os.environ.get("DATA_URL", "https://data.usaschooldata.org")
