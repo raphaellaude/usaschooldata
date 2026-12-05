@@ -79,54 +79,24 @@ export class YearNotAvailableError extends Error {
 }
 
 export class DataService {
-  private dataDirectory: string;
-  private availableYears = [
-    '2024-2025',
-    '2023-2024',
-    '2022-2023',
-    '2021-2022',
-    '2020-2021',
-    '2019-2020',
-    '2018-2019',
-    '2017-2018',
-    '2016-2017',
-    '2015-2016',
-    '2014-2015',
-  ];
+  private availableYears: Promise<string[]> | null = null;
 
-  /**
-   * Check if an error indicates missing year data
-   */
-  private isYearNotAvailableError(error: any): boolean {
-    const errorMessage = error?.message || error?.toString() || '';
-    // DuckDB < 2.0 reports "No files found that match the pattern"; DuckDB 2.0
-    // surfaces the HTTP 404 from the HEAD request instead.
-    const isMissingFile =
-      errorMessage.includes('No files found that match the pattern') ||
-      (errorMessage.includes('HTTP Error') && errorMessage.includes('404'));
-    return isMissingFile && errorMessage.includes('school_year=');
-  }
+  private async assertYearAvailable(schoolYear: string): Promise<void> {
+    this.availableYears ??= duckDBService
+      .query('SELECT school_year FROM lake.school_years ORDER BY school_year DESC')
+      .then(table => duckDBService.tableToArray(table).map(row => row.school_year));
 
-  constructor() {
-    this.dataDirectory = import.meta.env.VITE_DATA_DIRECTORY || '/path/to/data';
-  }
-
-  /**
-   * Generate R2 file paths for given state codes and years
-   */
-  private generateR2FilePaths(stateCodes: string[], years?: string[]): string[] {
-    const filePaths: string[] = [];
-    const yearsToUse = years || this.availableYears;
-
-    for (const year of yearsToUse) {
-      for (const stateCode of stateCodes) {
-        filePaths.push(
-          `'${this.dataDirectory}/membership/school_year=${year}/state_leaid=${stateCode}/data_0.parquet'`
-        );
-      }
+    let years: string[];
+    try {
+      years = await this.availableYears;
+    } catch {
+      this.availableYears = null;
+      return;
     }
 
-    return filePaths;
+    if (!years.includes(schoolYear)) {
+      throw new YearNotAvailableError(schoolYear, years);
+    }
   }
 
   /**
@@ -140,27 +110,21 @@ export class DataService {
     const stateLeaid = schoolCode.substring(0, 2);
 
     try {
-      // Generate file paths for the relevant state and year (if specified)
-      const years = options.schoolYear ? [options.schoolYear] : undefined;
-      const filePaths = this.generateR2FilePaths([stateLeaid], years);
+      if (options.schoolYear) {
+        await this.assertYearAvailable(options.schoolYear);
+      }
 
       // Create a named table that can be reused
       const createTableQuery = `
         CREATE OR REPLACE TABLE school_membership_${schoolCode} AS
-        SELECT * FROM read_parquet([${filePaths.join(', ')}])
-        WHERE ncessch = '${schoolCode}'
+        SELECT * FROM lake.membership
+        WHERE state_leaid = '${stateLeaid}' AND ncessch = '${schoolCode}'
         ${options.schoolYear ? `AND school_year = '${options.schoolYear}'` : ''}
       `;
 
       await duckDBService.query(createTableQuery);
     } catch (error) {
       console.error(`Failed to create school membership table for ${schoolCode}:`, error);
-
-      // Check if this is a "year not available" error
-      if (this.isYearNotAvailableError(error) && options.schoolYear) {
-        throw new YearNotAvailableError(options.schoolYear, this.availableYears);
-      }
-
       throw error;
     }
   }
@@ -229,27 +193,21 @@ export class DataService {
     const stateLeaid = districtCode.substring(0, 2);
 
     try {
-      // Generate file paths for the relevant state and year (if specified)
-      const years = options.schoolYear ? [options.schoolYear] : undefined;
-      const filePaths = this.generateR2FilePaths([stateLeaid], years);
+      if (options.schoolYear) {
+        await this.assertYearAvailable(options.schoolYear);
+      }
 
       // Create a named table that can be reused
       const createTableQuery = `
         CREATE OR REPLACE TABLE district_membership_${districtCode} AS
-        SELECT * FROM read_parquet([${filePaths.join(', ')}])
-        WHERE leaid = '${districtCode}'
+        SELECT * FROM lake.membership
+        WHERE state_leaid = '${stateLeaid}' AND leaid = '${districtCode}'
         ${options.schoolYear ? `AND school_year = '${options.schoolYear}'` : ''}
       `;
 
       await duckDBService.query(createTableQuery);
     } catch (error) {
       console.error(`Failed to create district membership table for ${districtCode}:`, error);
-
-      // Check if this is a "year not available" error
-      if (this.isYearNotAvailableError(error) && options.schoolYear) {
-        throw new YearNotAvailableError(options.schoolYear, this.availableYears);
-      }
-
       throw error;
     }
   }
@@ -322,15 +280,11 @@ export class DataService {
     const stateLeaid = schoolCode.substring(0, 2);
 
     try {
-      // Generate file paths for all available years
-      // R2 doesn't support glob patterns, so we enumerate all years explicitly
-      const filePaths = this.generateR2FilePaths([stateLeaid], this.availableYears);
-
       // Create a named table that can be reused
       const createTableQuery = `
         CREATE OR REPLACE TABLE school_membership_${schoolCode}_historical AS
-        SELECT * FROM read_parquet([${filePaths.join(', ')}])
-        WHERE ncessch = '${schoolCode}'
+        SELECT * FROM lake.membership
+        WHERE state_leaid = '${stateLeaid}' AND ncessch = '${schoolCode}'
         ORDER BY school_year DESC
       `;
 
@@ -622,9 +576,8 @@ export class DataService {
     } catch (error) {
       console.error(`Failed to get school summary for ${schoolCode}:`, error);
 
-      // Check if this is a "year not available" error
-      if (this.isYearNotAvailableError(error) && options.schoolYear) {
-        throw new YearNotAvailableError(options.schoolYear, this.availableYears);
+      if (error instanceof YearNotAvailableError) {
+        throw error;
       }
 
       return null;
@@ -700,9 +653,8 @@ export class DataService {
     } catch (error) {
       console.error(`Failed to get district summary for ${districtCode}:`, error);
 
-      // Check if this is a "year not available" error
-      if (this.isYearNotAvailableError(error) && options.schoolYear) {
-        throw new YearNotAvailableError(options.schoolYear, this.availableYears);
+      if (error instanceof YearNotAvailableError) {
+        throw error;
       }
 
       return null;

@@ -20,6 +20,7 @@ MEMBERSHIP_ALL_YEARS = [
 ]
 DIRECTORY = os.environ.get("DIRECTORY")
 BUCKET_NAME = os.environ.get("BUCKET_NAME")
+DATA_URL = os.environ.get("DATA_URL", "https://data.usaschooldata.org")
 MEMBERSHIP_PREFIX_FORMAT = "membership/year={year}/state={state}/ccd_sch.parquet"
 
 IO_TYPE = "file"

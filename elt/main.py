@@ -4,7 +4,13 @@ import duckdb
 import yaml
 import logging
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
-from elt.constants import SQL_DIR, SCHEMAS_DIR, MEMBERSHIP_ALL_YEARS, DIRECTORY
+from elt.constants import (
+    SQL_DIR,
+    SCHEMAS_DIR,
+    MEMBERSHIP_ALL_YEARS,
+    DIRECTORY,
+    DATA_URL,
+)
 from pathlib import Path
 from elt.utils import get_all_csvs_in_zip, clean_csv_to_utf8
 
@@ -155,6 +161,37 @@ def membership(school_year: list[str]):
         );
         """
         conn.execute(write_hive_partition_sql)
+
+
+@cli.command(name="catalog")
+def catalog():
+    files = sorted(
+        Path(DIRECTORY).glob("membership/school_year=*/state_leaid=*/*.parquet")
+    )
+    urls = [f"{DATA_URL}/{f.relative_to(DIRECTORY)}" for f in files]
+    school_years = sorted(
+        {f.parent.parent.name.split("=")[1] for f in files}, reverse=True
+    )
+    logger.info(
+        f"Cataloging {len(files)} membership files across {len(school_years)} years"
+    )
+
+    catalog_path = Path(DIRECTORY) / "catalog.duckdb"
+    catalog_path.unlink(missing_ok=True)
+    conn = duckdb.connect(str(catalog_path))
+    conn.execute(f"""
+    CREATE VIEW membership AS
+    SELECT * FROM read_parquet(
+        {urls},
+        hive_partitioning = true,
+        hive_types = {{'school_year': VARCHAR, 'state_leaid': VARCHAR}}
+    )
+    """)
+    conn.execute(
+        "CREATE TABLE school_years AS SELECT unnest($1::VARCHAR[]) AS school_year",
+        [school_years],
+    )
+    conn.close()
 
 
 if __name__ == "__main__":
