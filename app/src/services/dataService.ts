@@ -324,7 +324,16 @@ export class DataService {
     try {
       // Generate file paths for all available years
       // R2 doesn't support glob patterns, so we enumerate all years explicitly
-      const filePaths = this.generateR2FilePaths([stateLeaid], this.availableYears);
+      const allFilePaths = this.generateR2FilePaths([stateLeaid], this.availableYears);
+      const fileExists = await Promise.all(
+        allFilePaths.map(path =>
+          fetch(path.slice(1, -1), {method: 'HEAD'}).then(
+            response => response.ok,
+            () => false
+          )
+        )
+      );
+      const filePaths = allFilePaths.filter((_, i) => fileExists[i]);
 
       // Create a named table that can be reused
       const createTableQuery = `
