@@ -197,7 +197,7 @@ const HistoricalEnrollmentChartInner = ({
     padding: 0.2,
   });
   const narrowBars = xScale.step() < 48;
-  if (narrowBars) {
+  if (narrowBars && breakdownType === 'none') {
     margin.top = 50;
   }
   const innerHeight = height - margin.top - margin.bottom;
@@ -335,6 +335,11 @@ const HistoricalEnrollmentChartInner = ({
 
                           // Only show label if >= 7%
                           const shouldShowLabel = percentage >= 7;
+                          const label = isPercentStacked
+                            ? `${segmentValue.toFixed(1)}%`
+                            : segmentValue.toLocaleString();
+                          const labelX = bar.x + bar.width / 2;
+                          const labelY = bar.y + bar.height / 2;
 
                           return (
                             <Group key={`bar-stack-${barStack.index}-${bar.index}`}>
@@ -345,21 +350,23 @@ const HistoricalEnrollmentChartInner = ({
                                 width={bar.width}
                                 fill={bar.color}
                               />
-                              {shouldShowLabel && bar.height > 15 && (
-                                <text
-                                  x={bar.x + bar.width / 2}
-                                  y={bar.y + bar.height / 2}
-                                  textAnchor="middle"
-                                  dominantBaseline="middle"
-                                  fontSize={12}
-                                  fill="white"
-                                  pointerEvents="none"
-                                >
-                                  {isPercentStacked
-                                    ? `${segmentValue.toFixed(1)}%`
-                                    : segmentValue.toLocaleString()}
-                                </text>
-                              )}
+                              {shouldShowLabel &&
+                                bar.height > (narrowBars ? label.length * 7 + 4 : 15) && (
+                                  <text
+                                    x={labelX}
+                                    y={labelY}
+                                    textAnchor="middle"
+                                    dominantBaseline="middle"
+                                    transform={
+                                      narrowBars ? `rotate(-90 ${labelX} ${labelY})` : undefined
+                                    }
+                                    fontSize={12}
+                                    fill="white"
+                                    pointerEvents="none"
+                                  >
+                                    {label}
+                                  </text>
+                                )}
                             </Group>
                           );
                         })
