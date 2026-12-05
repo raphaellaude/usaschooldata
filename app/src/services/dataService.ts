@@ -508,7 +508,7 @@ export class DataService {
         WITH grade_data AS (
           SELECT
             grade,
-            SUM(student_count) as student_count,
+            COALESCE(SUM(student_count), 0) as student_count,
             CASE grade
               WHEN 'Pre-Kindergarten' THEN -1
               WHEN 'Kindergarten' THEN 0
