@@ -1,18 +1,12 @@
 import * as duckdb from '@duckdb/duckdb-wasm';
 import * as arrow from 'apache-arrow';
-import duckdb_wasm from '@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url';
-import mvp_worker from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url';
-import duckdb_wasm_eh from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url';
-import eh_worker from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url';
+import duckdb_wasm from '@duckdb/duckdb-wasm/dist/duckdb-base.wasm?url';
+import base_worker from '@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js?url';
 
 const MANUAL_BUNDLES: duckdb.DuckDBBundles = {
-  mvp: {
+  base: {
     mainModule: duckdb_wasm,
-    mainWorker: mvp_worker,
-  },
-  eh: {
-    mainModule: duckdb_wasm_eh,
-    mainWorker: eh_worker,
+    mainWorker: base_worker,
   },
 };
 
@@ -20,12 +14,24 @@ class DuckDBService {
   private db: duckdb.AsyncDuckDB | null = null;
   private connection: duckdb.AsyncDuckDBConnection | null = null;
   private initialized = false;
+  private initializing: Promise<void> | null = null;
 
   async initialize() {
     if (this.initialized) {
       return;
     }
+    // Share one in-flight initialization: pages opened on a deep link (e.g. /?q=... or a
+    // profile) query before startup finishes, and a second concurrent init would spawn a
+    // second worker and abort the first wasm compile.
+    if (!this.initializing) {
+      this.initializing = this.doInitialize().finally(() => {
+        this.initializing = null;
+      });
+    }
+    return this.initializing;
+  }
 
+  private async doInitialize() {
     try {
       // Select a bundle based on browser checks
       const bundle = await duckdb.selectBundle(MANUAL_BUNDLES);
@@ -38,7 +44,9 @@ class DuckDBService {
 
       // Create a connection
       this.connection = await this.db.connect();
-      await this.connection.query(`INSTALL httpfs; LOAD httpfs;`);
+      // Remote parquet files are read by duckdb-wasm's built-in HTTP filesystem. Loading the
+      // httpfs extension in DuckDB 2.0 replaces it with many small sequential range requests,
+      // which made the first directory search ~5x slower.
       await this.connection.query(`SET max_expression_depth TO 20;`);
       this.initialized = true;
       console.log('DuckDB initialized successfully');
