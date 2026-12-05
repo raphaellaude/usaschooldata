@@ -1,4 +1,5 @@
 import {useEffect, useRef} from 'react';
+import type {RefObject} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {MapLibreMap, NavigationControl, Popup, addProtocol, setWorkerUrl} from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
@@ -16,9 +17,10 @@ interface SchoolMapProps {
   ncessch: string;
   latitude: number;
   longitude: number;
+  insetRef?: RefObject<HTMLElement>;
 }
 
-export default function SchoolMap({ncessch, latitude, longitude}: SchoolMapProps) {
+export default function SchoolMap({ncessch, latitude, longitude, insetRef}: SchoolMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const dataDirectory = import.meta.env.VITE_DATA_DIRECTORY || '/path/to/data';
@@ -88,6 +90,20 @@ export default function SchoolMap({ncessch, latitude, longitude}: SchoolMapProps
 
     map.addControl(new NavigationControl({showCompass: false}), 'top-right');
 
+    const container = containerRef.current;
+    const centerBesideInset = () => {
+      const mapRect = container.getBoundingClientRect();
+      const insetRect = insetRef?.current?.getBoundingClientRect();
+      const overlaps =
+        insetRect && insetRect.top < mapRect.bottom && insetRect.bottom > mapRect.top;
+      const left = overlaps ? Math.max(0, insetRect.right - mapRect.left) : 0;
+      map.resize();
+      map.jumpTo({center: [longitude, latitude], padding: {left, top: 0, right: 0, bottom: 0}});
+    };
+    centerBesideInset();
+    const resizeObserver = new ResizeObserver(centerBesideInset);
+    resizeObserver.observe(container);
+
     const popup = new Popup({closeButton: false, closeOnClick: false, offset: 8});
 
     map.on('mousemove', 'schools', e => {
@@ -107,8 +123,11 @@ export default function SchoolMap({ncessch, latitude, longitude}: SchoolMapProps
       if (feature) navigate(`/profiles/${feature.properties.ncessch}`);
     });
 
-    return () => map.remove();
-  }, [ncessch, latitude, longitude, dataDirectory, navigate]);
+    return () => {
+      resizeObserver.disconnect();
+      map.remove();
+    };
+  }, [ncessch, latitude, longitude, insetRef, dataDirectory, navigate]);
 
-  return <div ref={containerRef} className="h-[260px] w-full rounded-lg overflow-hidden" />;
+  return <div ref={containerRef} className="h-full w-full" />;
 }

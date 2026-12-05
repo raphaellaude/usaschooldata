@@ -40,6 +40,7 @@ export default function Profile() {
   const entityType: 'district' | 'school' = ncesCode.length === 12 ? 'school' : 'district';
   const [gradeData, setGradeData] = React.useState<{grade: string; student_count: number}[]>([]);
   const [copiedLink, setCopiedLink] = React.useState<string | null>(null);
+  const summaryCardRef = React.useRef<HTMLDivElement>(null);
 
   const {
     summary,
@@ -135,21 +136,6 @@ export default function Profile() {
               <div className="text-6xl font-bold text-gray-900">
                 {summary.totalEnrollment?.toLocaleString() || 'N/A'}
               </div>
-              {entityType === 'school' &&
-                directoryInfo?.latitude != null &&
-                directoryInfo?.longitude != null && (
-                  <div className="mt-8">
-                    <React.Suspense
-                      fallback={<div className="h-[260px] w-full rounded-lg bg-gray-50" />}
-                    >
-                      <SchoolMap
-                        ncessch={ncesCode}
-                        latitude={directoryInfo.latitude}
-                        longitude={directoryInfo.longitude}
-                      />
-                    </React.Suspense>
-                  </div>
-                )}
             </div>
 
             {entityType === 'district' && (
@@ -389,85 +375,117 @@ export default function Profile() {
     );
   };
 
+  const hasLocation = directoryInfo?.latitude != null && directoryInfo?.longitude != null;
+  const showMap = entityType === 'school' && (directoryLoading || hasLocation);
+
   return (
     <div className="min-h-screen bg-white w-full">
-      <header className="border-b border-gray-200 z-10">
-        <div className="max-w-5xl mx-auto px-6 py-4">
-          <h1 className="text-4xl font-display font-semibold text-gray-900 flex items-center gap-3 mb-2 group">
-            {directoryLoading ? (
-              <span className="text-gray-400">Loading...</span>
-            ) : directoryInfo ? (
-              <a
-                href="#"
-                className="hover:text-gray-600 inline-flex items-center gap-2"
-                onClick={e => {
-                  e.preventDefault();
-                  copyLinkToClipboard('');
-                }}
-              >
-                {directoryInfo.sch_name}
-                <Link1Icon
-                  className={`w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '' ? 'text-green-600' : ''}`}
+      <header className="relative border-b border-gray-200 z-10">
+        {showMap && (
+          <div className="h-56 w-full bg-gray-100 md:absolute md:inset-0 md:h-auto">
+            {hasLocation && (
+              <React.Suspense fallback={null}>
+                <SchoolMap
+                  ncessch={ncesCode}
+                  latitude={directoryInfo.latitude as number}
+                  longitude={directoryInfo.longitude as number}
+                  insetRef={summaryCardRef}
                 />
-              </a>
-            ) : (
-              `${entityType === 'district' ? 'District' : 'School'} Profile`
-            )}
-          </h1>
-          <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 text-sm text-gray-500">
-            <span className="flex items-center gap-2">
-              NCES ID: {ncesCode}
-              <a
-                href={`https://nces.ed.gov/ccd/schoolsearch/school_detail.asp?Search=1&ID=${ncesCode}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-600 hover:text-blue-800 inline-flex items-center gap-1"
-                title="View on NCES School Search"
-              >
-                <ExternalLinkIcon className="w-3 h-3" />
-              </a>
-            </span>
-            <span>School Year: {year}</span>
-            {/* Directory Stats Grid */}
-            {directoryInfo?.sch_type && <span>School Type: {directoryInfo.sch_type || 'N/A'}</span>}
-            {directoryInfo?.sch_level && (
-              <span>School Level: {directoryInfo.sch_level || 'N/A'}</span>
-            )}
-            {directoryInfo?.charter && (
-              <span>Charter School: {directoryInfo.charter || 'N/A'}</span>
-            )}
-            {directoryInfo?.sy_status && <span>Status: {directoryInfo.sy_status || 'N/A'}</span>}
-            {directoryInfo && directoryInfo.city && directoryInfo.state_name && (
-              <span>
-                Location: {directoryInfo.city}, {directoryInfo.state_name}
-              </span>
+              </React.Suspense>
             )}
           </div>
-
-          {/* Grade Band Visualization */}
-          {entityType === 'school' && directoryInfo && (
-            <div className="mt-4">
-              <GradeBand directoryInfo={directoryInfo} />
+        )}
+        <div
+          className={`relative max-w-5xl mx-auto px-6 py-4 ${showMap ? 'md:py-12 pointer-events-none' : ''}`}
+        >
+          <div
+            ref={summaryCardRef}
+            className={
+              showMap
+                ? 'pointer-events-auto md:max-w-xl md:bg-white md:rounded-lg md:shadow-lg md:p-6'
+                : ''
+            }
+          >
+            <h1 className="text-4xl font-display font-semibold text-gray-900 flex items-center gap-3 mb-2 group">
+              {directoryLoading ? (
+                <span className="text-gray-400">Loading...</span>
+              ) : directoryInfo ? (
+                <a
+                  href="#"
+                  className="hover:text-gray-600 inline-flex items-center gap-2"
+                  onClick={e => {
+                    e.preventDefault();
+                    copyLinkToClipboard('');
+                  }}
+                >
+                  {directoryInfo.sch_name}
+                  <Link1Icon
+                    className={`w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '' ? 'text-green-600' : ''}`}
+                  />
+                </a>
+              ) : (
+                `${entityType === 'district' ? 'District' : 'School'} Profile`
+              )}
+            </h1>
+            <div
+              className={`grid text-sm text-gray-500 ${showMap ? 'sm:grid-cols-2' : 'lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1'}`}
+            >
+              <span className="flex items-center gap-2">
+                NCES ID: {ncesCode}
+                <a
+                  href={`https://nces.ed.gov/ccd/schoolsearch/school_detail.asp?Search=1&ID=${ncesCode}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:text-blue-800 inline-flex items-center gap-1"
+                  title="View on NCES School Search"
+                >
+                  <ExternalLinkIcon className="w-3 h-3" />
+                </a>
+              </span>
+              <span>School Year: {year}</span>
+              {/* Directory Stats Grid */}
+              {directoryInfo?.sch_type && (
+                <span>School Type: {directoryInfo.sch_type || 'N/A'}</span>
+              )}
+              {directoryInfo?.sch_level && (
+                <span>School Level: {directoryInfo.sch_level || 'N/A'}</span>
+              )}
+              {directoryInfo?.charter && (
+                <span>Charter School: {directoryInfo.charter || 'N/A'}</span>
+              )}
+              {directoryInfo?.sy_status && <span>Status: {directoryInfo.sy_status || 'N/A'}</span>}
+              {directoryInfo && directoryInfo.city && directoryInfo.state_name && (
+                <span>
+                  Location: {directoryInfo.city}, {directoryInfo.state_name}
+                </span>
+              )}
             </div>
-          )}
 
-          {/* Navigation */}
-          <nav className="mt-4 flex space-x-6">
-            <a href="#demographics" className="text-blue-600 hover:text-blue-800 text-sm">
-              &rarr; Demographics
-            </a>
-            <a href="#data" className="text-blue-600 hover:text-blue-800 text-sm">
-              &rarr; Raw Data
-            </a>
-            {entityType === 'school' && (
-              <a
-                href="#historical-enrollment"
-                className="text-blue-600 hover:text-blue-800 text-sm"
-              >
-                &rarr; Historical Enrollment
-              </a>
+            {/* Grade Band Visualization */}
+            {entityType === 'school' && directoryInfo && (
+              <div className="mt-4">
+                <GradeBand directoryInfo={directoryInfo} />
+              </div>
             )}
-          </nav>
+
+            {/* Navigation */}
+            <nav className="mt-4 flex space-x-6">
+              <a href="#demographics" className="text-blue-600 hover:text-blue-800 text-sm">
+                &rarr; Demographics
+              </a>
+              <a href="#data" className="text-blue-600 hover:text-blue-800 text-sm">
+                &rarr; Raw Data
+              </a>
+              {entityType === 'school' && (
+                <a
+                  href="#historical-enrollment"
+                  className="text-blue-600 hover:text-blue-800 text-sm"
+                >
+                  &rarr; Historical Enrollment
+                </a>
+              )}
+            </nav>
+          </div>
         </div>
       </header>
 
