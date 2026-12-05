@@ -6,3 +6,6 @@ lint-fix:
 
 format:
 	uv run ruff format
+
+typecheck:
+	uv run ty check

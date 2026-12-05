@@ -1,7 +1,7 @@
-import subprocess
 import shutil
+import subprocess
 from pathlib import Path
-from zipfile import ZipFile, BadZipFile
+from zipfile import ZipFile
 
 
 def clean_csv_to_utf8(
@@ -58,7 +58,7 @@ def recursive_unzip(
     try:
         with ZipFile(local_file_path) as zip_file:
             zip_file.extractall(unzipped_dir)
-    except (BadZipFile, Exception) as e:
+    except Exception as e:  # noqa: BLE001
         try:
             _ = subprocess.run(
                 ["7z", "x", str(local_file_path), f"-o{unzipped_dir}", "-y"],
@@ -67,9 +67,9 @@ def recursive_unzip(
                 check=True,
             )
         except (subprocess.CalledProcessError, FileNotFoundError) as e7z:
-            raise Exception(
+            raise RuntimeError(
                 f"Failed to unzip {local_file_path}. Zipfile error: {e}. 7z error: {e7z}"
-            )
+            ) from e7z
 
     for nested_zip in unzipped_dir.rglob("*.zip"):
         recursive_unzip(nested_zip)
@@ -86,7 +86,6 @@ def get_all_csvs_in_zip(zip_file_path: str | Path) -> list[Path]:
         List of Path objects representing the CSV files found within the zip file.
     """
     zip_file_path = Path(zip_file_path)
-    csv_files: list[Path] = []
 
     dest_dir = Path("/tmp/" + str(zip_file_path.stem))
     recursive_unzip(zip_file_path, dest_dir=dest_dir)
@@ -95,7 +94,4 @@ def get_all_csvs_in_zip(zip_file_path: str | Path) -> list[Path]:
     # In some cases, txts are used in place of CSVs (e.g. 2014-15 membership)
     csvs += list(dest_dir.glob("**/*.txt"))
 
-    for csv in csvs:
-        csv_files.append(csv)
-
-    return csv_files
+    return csvs

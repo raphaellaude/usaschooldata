@@ -1,20 +1,22 @@
+import logging
 import os
 import subprocess
+from pathlib import Path
+
 import click
 import duckdb
 import yaml
-import logging
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
 from elt.constants import (
-    SQL_DIR,
-    SCHEMAS_DIR,
-    MEMBERSHIP_ALL_YEARS,
-    GEOCODE_ALL_YEARS,
-    DIRECTORY,
     DATA_URL,
+    DIRECTORY,
+    GEOCODE_ALL_YEARS,
+    MEMBERSHIP_ALL_YEARS,
+    SCHEMAS_DIR,
+    SQL_DIR,
 )
-from pathlib import Path
-from elt.utils import get_all_csvs_in_zip, clean_csv_to_utf8, recursive_unzip
+from elt.utils import clean_csv_to_utf8, get_all_csvs_in_zip, recursive_unzip
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
