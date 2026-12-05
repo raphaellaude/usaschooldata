@@ -197,6 +197,7 @@ const HistoricalEnrollmentChartInner = ({
     range: [0, innerWidth],
     padding: 0.2,
   });
+  const shortYearLabels = xScale.step() < 48;
 
   const maxValue = useMemo(() => {
     if (breakdownType === 'none') {
@@ -396,6 +397,9 @@ const HistoricalEnrollmentChartInner = ({
                     // Show shortened year format (e.g., "2023-2024" -> "23-24")
                     const parts = (value as string).split('-');
                     if (parts.length === 2) {
+                      if (shortYearLabels) {
+                        return parts[0].slice(2);
+                      }
                       return `${parts[0].slice(2)}-${parts[1].slice(2)}`;
                     }
                     return value as string;
