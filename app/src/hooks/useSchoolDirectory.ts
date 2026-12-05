@@ -62,13 +62,13 @@ export function useSchoolDirectory(ncessch: string | undefined, schoolYear: stri
     setError(null);
 
     // Don't fetch if we don't have required parameters
-    if (!ncessch || !schoolYear) {
+    if (!ncessch) {
       return;
     }
 
     async function fetchDirectoryInfo() {
       // Double-check parameters inside async function
-      if (!ncessch || !schoolYear) {
+      if (!ncessch) {
         return;
       }
 
@@ -80,7 +80,7 @@ export function useSchoolDirectory(ncessch: string | undefined, schoolYear: stri
           SELECT *
           FROM read_parquet('${dataDirectory}/directory.parquet')
           WHERE ncessch = '${ncessch.replace(/'/g, "''")}'
-            AND school_year = '${schoolYear.replace(/'/g, "''")}'
+            AND ${schoolYear ? `school_year = '${schoolYear.replace(/'/g, "''")}'` : 'school_year_no = 1'}
           LIMIT 1
         `;
 

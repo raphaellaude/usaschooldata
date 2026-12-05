@@ -19,10 +19,22 @@ export default function Profile() {
   }>();
   const [searchParams] = useSearchParams();
   const {isLoading: dbLoading, error: dbError, isInitialized} = useDuckDB();
-  const urlRequestedYear = searchParams.get('year') || DEFAULT_SCHOOL_YEAR;
+  const urlYear = searchParams.get('year') || undefined;
   const [fallbackToDefault, setFallbackToDefault] = React.useState(false);
-  const year = fallbackToDefault ? DEFAULT_SCHOOL_YEAR : urlRequestedYear;
   const ncesCode = id || '';
+
+  const {
+    directoryInfo,
+    isLoading: directoryLoading,
+    error: directoryError,
+  } = useSchoolDirectory(ncesCode, fallbackToDefault ? DEFAULT_SCHOOL_YEAR : urlYear);
+
+  const year = fallbackToDefault
+    ? DEFAULT_SCHOOL_YEAR
+    : urlYear ||
+      (directoryInfo || directoryError
+        ? directoryInfo?.school_year || DEFAULT_SCHOOL_YEAR
+        : undefined);
   const entityType: 'district' | 'school' = ncesCode.length === 12 ? 'school' : 'district';
   const [gradeData, setGradeData] = React.useState<{grade: string; student_count: number}[]>([]);
   const [copiedLink, setCopiedLink] = React.useState<string | null>(null);
@@ -36,12 +48,6 @@ export default function Profile() {
     requestedYear,
     availableYears,
   } = useProfileData(entityType, ncesCode, {schoolYear: year});
-
-  const {
-    directoryInfo,
-    isLoading: directoryLoading,
-    error: directoryError,
-  } = useSchoolDirectory(ncesCode, year);
 
   // Load historical enrollment data for schools only AFTER summary data loads
   // This prevents the slow historical query (which hits S3) from blocking fast summary queries
@@ -449,14 +455,14 @@ export default function Profile() {
       </header>
 
       {/* Year Fallback Notification */}
-      {fallbackToDefault && urlRequestedYear !== DEFAULT_SCHOOL_YEAR && (
+      {fallbackToDefault && urlYear && urlYear !== DEFAULT_SCHOOL_YEAR && (
         <div className="max-w-5xl mx-auto px-6 mt-4">
           <div className="bg-amber-50 border-l-4 border-amber-400 p-4">
             <div className="flex">
               <div className="ml-3">
                 <p className="text-sm text-amber-700">
-                  <span className="font-medium">Note:</span> Data for school year {urlRequestedYear}{' '}
-                  is not available. Showing data for {DEFAULT_SCHOOL_YEAR} instead.
+                  <span className="font-medium">Note:</span> Data for school year {urlYear} is not
+                  available. Showing data for {DEFAULT_SCHOOL_YEAR} instead.
                   {availableYears && availableYears.length > 0 && (
                     <span> Available years: {availableYears.join(', ')}.</span>
                   )}

@@ -38,7 +38,7 @@ export function useProfileData(
       return;
     }
 
-    if (!isInitialized) {
+    if (!isInitialized || !options.schoolYear) {
       return; // Wait for DuckDB to be initialized
     }
 
