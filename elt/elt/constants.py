@@ -6,6 +6,7 @@ SQL_DIR = PARENT_DIR / "sql"
 SCHEMAS_DIR = PARENT_DIR / "schemas"
 
 MEMBERSHIP_ALL_YEARS = [
+    "sy2425",
     "sy2324",
     "sy2223",
     "sy2122",
