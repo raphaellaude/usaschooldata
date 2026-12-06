@@ -15,6 +15,7 @@ export interface SchoolSearchResult {
 }
 
 export interface SearchFilters {
+  kind?: 'school' | 'district';
   stateCode?: string;
   schoolType?: number;
   schoolLevel?: string;
@@ -78,6 +79,10 @@ export function useSchoolSearch(
         filterConditions.push(`LOWER(sch_name) LIKE LOWER('%${sanitizeQuery(query)}%')`);
       }
 
+      if (searchFilters.kind) {
+        filterConditions.push(`length(ncessch) = ${searchFilters.kind === 'district' ? 7 : 12}`);
+      }
+
       if (searchFilters.stateCode) {
         filterConditions.push(`state_code = '${sanitizeQuery(searchFilters.stateCode)}'`);
       }
@@ -136,7 +141,11 @@ export function useSchoolSearch(
 
     // If query is less than 3 characters and no filters, clear results
     const hasFilters =
-      filters.stateCode || filters.schoolType || filters.schoolLevel || filters.charter;
+      filters.kind ||
+      filters.stateCode ||
+      filters.schoolType ||
+      filters.schoolLevel ||
+      filters.charter;
     if (searchQuery.length < 3 && !hasFilters) {
       setResults([]);
       setIsSearching(false);
