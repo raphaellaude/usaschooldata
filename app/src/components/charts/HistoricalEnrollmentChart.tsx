@@ -275,7 +275,14 @@ const HistoricalEnrollmentChartInner = ({
             <svg width={width} height={height}>
               <defs>
                 {Object.entries(STRIPES).map(([id, [first, second]]) => (
-                  <pattern key={id} id={id} width={6} height={6} patternUnits="userSpaceOnUse">
+                  <pattern
+                    key={id}
+                    id={id}
+                    width={6}
+                    height={6}
+                    patternUnits="userSpaceOnUse"
+                    patternTransform="rotate(-45)"
+                  >
                     <rect width={6} height={3} fill={first} />
                     <rect y={3} width={6} height={3} fill={second} />
                   </pattern>
