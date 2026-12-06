@@ -71,20 +71,25 @@ const DoughnutChartInner = ({
               pieValue={d => d.value}
               outerRadius={radius}
               innerRadius={radius - donutThickness}
+              pieSort={null}
+              pieSortValues={null}
             >
-              {pie => {
-                return pie.arcs.map((arc, index) => {
-                  const {label, value} = arc.data;
-                  const [centroidX, centroidY] = pie.path.centroid(arc);
-                  const hasSpaceForLabel = arc.endAngle - arc.startAngle >= 0.1;
-                  const arcPath = pie.path(arc) || '';
-                  const percentage = ((value / total) * 100).toFixed(1);
-
-                  return (
-                    <g key={`arc-${label}`}>
-                      <path d={arcPath} fill={getColor(label, index)} />
-                      {hasSpaceForLabel && (
+              {pie => (
+                <>
+                  {pie.arcs.map(arc => (
+                    <path
+                      key={`arc-${arc.data.label}`}
+                      d={pie.path(arc) || ''}
+                      fill={getColor(arc.data.label, arc.index)}
+                    />
+                  ))}
+                  {pie.arcs
+                    .filter(arc => arc.endAngle - arc.startAngle >= 0.1)
+                    .map(arc => {
+                      const [centroidX, centroidY] = pie.path.centroid(arc);
+                      return (
                         <text
+                          key={`label-${arc.data.label}`}
                           x={centroidX}
                           y={centroidY}
                           dy=".33em"
@@ -94,13 +99,12 @@ const DoughnutChartInner = ({
                           textAnchor="middle"
                           pointerEvents="none"
                         >
-                          {percentage}%
+                          {((arc.data.value / total) * 100).toFixed(1)}%
                         </text>
-                      )}
-                    </g>
-                  );
-                });
-              }}
+                      );
+                    })}
+                </>
+              )}
             </Pie>
             {/* Center total */}
             <text
