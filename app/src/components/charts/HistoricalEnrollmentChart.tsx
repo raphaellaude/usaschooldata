@@ -60,13 +60,26 @@ interface SimpleBarData {
 }
 
 const HistoricalEnrollmentChartInner = ({
-  historicalData,
+  historicalData: allHistoricalData,
   currentYear,
   width = 800,
   height = 500,
 }: HistoricalEnrollmentChartProps) => {
   const [breakdownType, setBreakdownType] = useState<BreakdownType>('none');
   const [isPercentStacked, setIsPercentStacked] = useState(false);
+
+  const historicalData = useMemo(() => {
+    const range = allHistoricalData.yearRange;
+    const inRange = (d: {school_year: string}) =>
+      !range || (d.school_year >= range[0] && d.school_year <= range[1]);
+    return {
+      ...allHistoricalData,
+      byYear: allHistoricalData.byYear.filter(inRange),
+      byRaceEthnicity: allHistoricalData.byRaceEthnicity.filter(inRange),
+      bySex: allHistoricalData.bySex.filter(inRange),
+      frlByYear: allHistoricalData.frlByYear.filter(inRange),
+    };
+  }, [allHistoricalData]);
 
   const margin = {top: 20, right: 0, bottom: 80, left: 50};
   const innerWidth = width - margin.left - margin.right;
@@ -162,32 +175,6 @@ const HistoricalEnrollmentChartInner = ({
     };
   }, [historicalData, breakdownType, isPercentStacked]);
 
-  if (chartData.length === 0) {
-    return (
-      <div>
-        <div className="mb-4 flex gap-2">
-          <ControlButtons
-            breakdownType={breakdownType}
-            setBreakdownType={setBreakdownType}
-            isPercentStacked={isPercentStacked}
-            setIsPercentStacked={setIsPercentStacked}
-          />
-        </div>
-        <div
-          style={{
-            width,
-            height,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <p>No historical enrollment data available</p>
-        </div>
-      </div>
-    );
-  }
-
   // Scales
   const xScale = scaleBand({
     domain: chartData.map(d => d.year),
@@ -249,6 +236,35 @@ const HistoricalEnrollmentChartInner = ({
     }
   }, [breakdownType]);
 
+  if (chartData.length === 0) {
+    return (
+      <div>
+        <div className="mb-4 flex gap-2">
+          <ControlButtons
+            breakdownType={breakdownType}
+            setBreakdownType={setBreakdownType}
+            isPercentStacked={isPercentStacked}
+            setIsPercentStacked={setIsPercentStacked}
+            schoolYears={historicalData.schoolYears}
+            yearRange={historicalData.yearRange}
+            setYearRange={historicalData.setYearRange}
+          />
+        </div>
+        <div
+          style={{
+            width,
+            height,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <p>No historical enrollment data available</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       {/* Control buttons */}
@@ -258,6 +274,9 @@ const HistoricalEnrollmentChartInner = ({
           setBreakdownType={setBreakdownType}
           isPercentStacked={isPercentStacked}
           setIsPercentStacked={setIsPercentStacked}
+          schoolYears={historicalData.schoolYears}
+          yearRange={historicalData.yearRange}
+          setYearRange={historicalData.setYearRange}
         />
       </div>
 
@@ -469,6 +488,9 @@ interface ControlButtonsProps {
   setBreakdownType: (type: BreakdownType) => void;
   isPercentStacked: boolean;
   setIsPercentStacked: (value: boolean) => void;
+  schoolYears: string[];
+  yearRange: [string, string] | null;
+  setYearRange: (range: [string, string]) => void;
 }
 
 const ControlButtons = ({
@@ -476,6 +498,9 @@ const ControlButtons = ({
   setBreakdownType,
   isPercentStacked,
   setIsPercentStacked,
+  schoolYears,
+  yearRange,
+  setYearRange,
 }: ControlButtonsProps) => {
   const buttonClass = (isActive: boolean) =>
     `px-3 py-1.5 text-sm rounded border transition-colors ${
@@ -528,7 +553,80 @@ const ControlButtons = ({
           </label>
         </div>
       )}
+
+      {yearRange && schoolYears.length > 1 && (
+        <YearRangeSlider
+          schoolYears={schoolYears}
+          yearRange={yearRange}
+          setYearRange={setYearRange}
+        />
+      )}
     </>
+  );
+};
+
+const RANGE_INPUT_CLASS =
+  'pointer-events-none absolute inset-0 h-4 w-full appearance-none bg-transparent ' +
+  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 ' +
+  '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer ' +
+  '[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gray-800 ' +
+  '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 ' +
+  '[&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full ' +
+  '[&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-gray-800';
+
+const shortYear = (year: string) => `${year.slice(0, 4)}-${year.slice(-2)}`;
+
+const YearRangeSlider = ({
+  schoolYears,
+  yearRange,
+  setYearRange,
+}: {
+  schoolYears: string[];
+  yearRange: [string, string];
+  setYearRange: (range: [string, string]) => void;
+}) => {
+  const last = schoolYears.length - 1;
+  const lo = Math.max(0, schoolYears.indexOf(yearRange[0]));
+  const hi = Math.max(lo, schoolYears.indexOf(yearRange[1]));
+  const pct = (i: number) => (i / last) * 100;
+
+  return (
+    <div className="flex items-center gap-3 text-sm text-gray-700 ml-auto">
+      <span className="tabular-nums">{shortYear(schoolYears[lo])}</span>
+      <div className="relative h-4 w-56">
+        <div className="absolute inset-x-2 top-1/2 h-1 -translate-y-1/2 rounded bg-gray-200">
+          <div
+            className="absolute h-full rounded bg-gray-800"
+            style={{left: `${pct(lo)}%`, right: `${100 - pct(hi)}%`}}
+          />
+        </div>
+        <input
+          type="range"
+          aria-label="First school year"
+          min={0}
+          max={last}
+          value={lo}
+          onChange={e =>
+            setYearRange([schoolYears[Math.min(+e.target.value, hi)], schoolYears[hi]])
+          }
+          className={RANGE_INPUT_CLASS}
+          style={{zIndex: lo === last ? 2 : 1}}
+        />
+        <input
+          type="range"
+          aria-label="Last school year"
+          min={0}
+          max={last}
+          value={hi}
+          onChange={e =>
+            setYearRange([schoolYears[lo], schoolYears[Math.max(+e.target.value, lo)]])
+          }
+          className={RANGE_INPUT_CLASS}
+          style={{zIndex: 1}}
+        />
+      </div>
+      <span className="tabular-nums">{shortYear(schoolYears[hi])}</span>
+    </div>
   );
 };
 

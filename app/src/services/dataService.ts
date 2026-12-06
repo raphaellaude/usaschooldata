@@ -109,15 +109,20 @@ export class YearNotAvailableError extends Error {
 
 export class DataService {
   private availableYears: Promise<string[]> | null = null;
+  private historyYears = new Map<string, Set<string>>();
+  private historyQueue: Promise<unknown> = Promise.resolve();
 
-  private async assertYearAvailable(schoolYear: string): Promise<void> {
+  getSchoolYears(): Promise<string[]> {
     this.availableYears ??= duckDBService
       .query('SELECT school_year FROM lake.school_years ORDER BY school_year DESC')
       .then(table => duckDBService.tableToArray(table).map(row => row.school_year));
+    return this.availableYears;
+  }
 
+  private async assertYearAvailable(schoolYear: string): Promise<void> {
     let years: string[];
     try {
-      years = await this.availableYears;
+      years = await this.getSchoolYears();
     } catch {
       this.availableYears = null;
       return;
@@ -309,29 +314,33 @@ export class DataService {
     }
   }
 
-  /**
-   * Creates a reusable in-memory table for school or district membership data across all
-   * available years. A school's NCESSCH starts with its district's LEAID, so a prefix match on
-   * ncessch selects either one school or every school in a district.
-   */
-  async createMembershipHistoricalTable(ncesCode: string): Promise<string> {
-    const stateLeaid = ncesCode.substring(0, 2);
+  private historySelect(ncesCode: string, years: string[]): string {
+    return [
+      'SELECT * FROM lake.membership',
+      `WHERE state_leaid = '${ncesCode.substring(0, 2)}'`,
+      `  AND starts_with(ncessch, '${ncesCode}')`,
+      `  AND school_year IN (${years.map(y => `'${y}'`).join(', ')})`,
+    ].join('\n');
+  }
 
-    try {
-      // Create a named table that can be reused
-      const createTableQuery = `
-        CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS
-        SELECT * FROM lake.membership
-        WHERE state_leaid = '${stateLeaid}' AND starts_with(ncessch, '${ncesCode}')
-        ORDER BY school_year DESC
-      `;
+  loadMembershipHistory(ncesCode: string, years: string[]): Promise<boolean> {
+    const load = this.historyQueue.then(async () => {
+      const loaded = this.historyYears.get(ncesCode) ?? new Set<string>();
+      const missing = years.filter(y => !loaded.has(y));
+      if (missing.length === 0) return false;
 
-      await duckDBService.query(createTableQuery);
-      return createTableQuery;
-    } catch (error) {
-      console.error(`Failed to create historical membership table for ${ncesCode}:`, error);
-      throw error;
-    }
+      const select = this.historySelect(ncesCode, missing);
+      await duckDBService.query(
+        this.historyYears.has(ncesCode)
+          ? `INSERT INTO membership_${ncesCode}_historical ${select}`
+          : `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS ${select}`
+      );
+      missing.forEach(y => loaded.add(y));
+      this.historyYears.set(ncesCode, loaded);
+      return true;
+    });
+    this.historyQueue = load.catch(() => false);
+    return load;
   }
 
   /**
@@ -339,18 +348,18 @@ export class DataService {
    * This aggregates all students across all demographics for each year
    */
   async getHistoricalEnrollmentByYear(
-    ncesCode: string
+    ncesCode: string,
+    years: string[]
   ): Promise<QueryResult<{school_year: string; total_enrollment: number}>> {
     try {
-      // Ensure the historical table exists
-      const createTableQuery = await this.createMembershipHistoricalTable(ncesCode);
-
+      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS\n${this.historySelect(ncesCode, years)}`;
       // Query total enrollment by year
       const query = `
         SELECT
           school_year,
           SUM(student_count) FILTER (grade <> 'All grades') as total_enrollment
         FROM membership_${ncesCode}_historical
+        WHERE school_year IN (${years.map(y => `'${y}'`).join(', ')})
         GROUP BY school_year
         ORDER BY school_year ASC
       `;
@@ -375,7 +384,10 @@ export class DataService {
    * Get enrollment by year and race/ethnicity for a school or district
    * Returns data suitable for stacked bar charts
    */
-  async getHistoricalEnrollmentByRaceEthnicity(ncesCode: string): Promise<
+  async getHistoricalEnrollmentByRaceEthnicity(
+    ncesCode: string,
+    years: string[]
+  ): Promise<
     QueryResult<{
       school_year: string;
       white: number;
@@ -388,9 +400,7 @@ export class DataService {
     }>
   > {
     try {
-      // Ensure the historical table exists
-      const createTableQuery = await this.createMembershipHistoricalTable(ncesCode);
-
+      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS\n${this.historySelect(ncesCode, years)}`;
       // Query enrollment by year and race/ethnicity using CASE WHEN
       // This ensures we get a value for every race/ethnicity category in every year
       const query = `
@@ -404,6 +414,7 @@ export class DataService {
           SUM(CASE WHEN race_ethnicity = 'Two or more races' THEN student_count ELSE 0 END) as multiracial,
           SUM(CASE WHEN race_ethnicity = 'White' THEN student_count ELSE 0 END) as white
         FROM membership_${ncesCode}_historical
+        WHERE school_year IN (${years.map(y => `'${y}'`).join(', ')})
         GROUP BY school_year
         ORDER BY school_year ASC
       `;
@@ -447,12 +458,11 @@ export class DataService {
    * Returns data suitable for stacked bar charts
    */
   async getHistoricalEnrollmentBySex(
-    ncesCode: string
+    ncesCode: string,
+    years: string[]
   ): Promise<QueryResult<{school_year: string; male: number; female: number}>> {
     try {
-      // Ensure the historical table exists
-      const createTableQuery = await this.createMembershipHistoricalTable(ncesCode);
-
+      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS\n${this.historySelect(ncesCode, years)}`;
       // Query enrollment by year and sex using CASE WHEN
       // This ensures we get a value for both Male and Female in every year
       const query = `
@@ -461,6 +471,7 @@ export class DataService {
           SUM(CASE WHEN sex = 'Male' THEN student_count ELSE 0 END) as male,
           SUM(CASE WHEN sex = 'Female' THEN student_count ELSE 0 END) as female
         FROM membership_${ncesCode}_historical
+        WHERE school_year IN (${years.map(y => `'${y}'`).join(', ')})
         GROUP BY school_year
         ORDER BY school_year ASC
       `;
