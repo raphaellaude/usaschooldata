@@ -1,4 +1,22 @@
-import {duckDBService} from './duckdb';
+import {duckDBService, ATTACH_LAKE} from './duckdb';
+
+export interface QueryResult<T> {
+  rows: T[];
+  sql: string;
+}
+
+function standaloneSQL(...statements: string[]): string {
+  return [ATTACH_LAKE, ...statements]
+    .map(statement => {
+      const lines = statement.split('\n').filter(line => line.trim());
+      const indent = Math.min(...lines.map(line => line.search(/\S/)));
+      return lines
+        .map(line => line.slice(indent))
+        .join('\n')
+        .replace(/;?$/, ';');
+    })
+    .join('\n\n');
+}
 
 export interface MembershipQueryOptions {
   schoolCode?: string;
@@ -20,6 +38,7 @@ export interface SchoolSummary {
   earliestYear: string;
   latestYear: string;
   demographics: DemographicsData;
+  sql: string;
 }
 
 export interface DistrictSummary {
@@ -29,6 +48,7 @@ export interface DistrictSummary {
   earliestYear: string;
   latestYear: string;
   demographics: DemographicsData;
+  sql: string;
 }
 
 // Constants for unique values in the data
@@ -106,7 +126,7 @@ export class DataService {
   async createSchoolMembershipTable(
     schoolCode: string,
     options: MembershipQueryOptions = {}
-  ): Promise<void> {
+  ): Promise<string> {
     const stateLeaid = schoolCode.substring(0, 2);
 
     try {
@@ -123,6 +143,7 @@ export class DataService {
       `;
 
       await duckDBService.query(createTableQuery);
+      return createTableQuery;
     } catch (error) {
       console.error(`Failed to create school membership table for ${schoolCode}:`, error);
       throw error;
@@ -135,10 +156,10 @@ export class DataService {
   async querySchoolMembership(
     schoolCode: string,
     options: MembershipQueryOptions = {}
-  ): Promise<any[]> {
+  ): Promise<QueryResult<any>> {
     try {
       // First ensure the table exists
-      await this.createSchoolMembershipTable(schoolCode, options);
+      const createTableQuery = await this.createSchoolMembershipTable(schoolCode, options);
 
       // Query the in-memory table with additional filters
       const selectQuery = `
@@ -175,7 +196,10 @@ export class DataService {
       `;
 
       const table = await duckDBService.query(selectQuery);
-      return duckDBService.tableToArray(table);
+      return {
+        rows: duckDBService.tableToArray(table),
+        sql: standaloneSQL(createTableQuery, selectQuery),
+      };
     } catch (error) {
       console.error(`Failed to query school membership for ${schoolCode}:`, error);
       throw error;
@@ -189,7 +213,7 @@ export class DataService {
   async createDistrictMembershipTable(
     districtCode: string,
     options: MembershipQueryOptions = {}
-  ): Promise<void> {
+  ): Promise<string> {
     const stateLeaid = districtCode.substring(0, 2);
 
     try {
@@ -206,6 +230,7 @@ export class DataService {
       `;
 
       await duckDBService.query(createTableQuery);
+      return createTableQuery;
     } catch (error) {
       console.error(`Failed to create district membership table for ${districtCode}:`, error);
       throw error;
@@ -218,10 +243,10 @@ export class DataService {
   async queryDistrictMembership(
     districtCode: string,
     options: MembershipQueryOptions = {}
-  ): Promise<any[]> {
+  ): Promise<QueryResult<any>> {
     try {
       // First ensure the table exists
-      await this.createDistrictMembershipTable(districtCode, options);
+      const createTableQuery = await this.createDistrictMembershipTable(districtCode, options);
 
       // Query the in-memory table with additional filters and aggregation
       const selectQuery = `
@@ -265,7 +290,10 @@ export class DataService {
       `;
 
       const table = await duckDBService.query(selectQuery);
-      return duckDBService.tableToArray(table);
+      return {
+        rows: duckDBService.tableToArray(table),
+        sql: standaloneSQL(createTableQuery, selectQuery),
+      };
     } catch (error) {
       console.error(`Failed to query district membership for ${districtCode}:`, error);
       throw error;
@@ -277,7 +305,7 @@ export class DataService {
    * available years. A school's NCESSCH starts with its district's LEAID, so a prefix match on
    * ncessch selects either one school or every school in a district.
    */
-  async createMembershipHistoricalTable(ncesCode: string): Promise<void> {
+  async createMembershipHistoricalTable(ncesCode: string): Promise<string> {
     const stateLeaid = ncesCode.substring(0, 2);
 
     try {
@@ -290,6 +318,7 @@ export class DataService {
       `;
 
       await duckDBService.query(createTableQuery);
+      return createTableQuery;
     } catch (error) {
       console.error(`Failed to create historical membership table for ${ncesCode}:`, error);
       throw error;
@@ -302,10 +331,10 @@ export class DataService {
    */
   async getHistoricalEnrollmentByYear(
     ncesCode: string
-  ): Promise<{school_year: string; total_enrollment: number}[]> {
+  ): Promise<QueryResult<{school_year: string; total_enrollment: number}>> {
     try {
       // Ensure the historical table exists
-      await this.createMembershipHistoricalTable(ncesCode);
+      const createTableQuery = await this.createMembershipHistoricalTable(ncesCode);
 
       // Query total enrollment by year
       const query = `
@@ -326,10 +355,10 @@ export class DataService {
           total_enrollment: duckDBService.getScalarValue(table, i, 'total_enrollment'),
         });
       }
-      return result;
+      return {rows: result, sql: standaloneSQL(createTableQuery, query)};
     } catch (error) {
       console.error(`Failed to get historical enrollment by year for ${ncesCode}:`, error);
-      return [];
+      return {rows: [], sql: ''};
     }
   }
 
@@ -338,7 +367,7 @@ export class DataService {
    * Returns data suitable for stacked bar charts
    */
   async getHistoricalEnrollmentByRaceEthnicity(ncesCode: string): Promise<
-    {
+    QueryResult<{
       school_year: string;
       white: number;
       black: number;
@@ -347,11 +376,11 @@ export class DataService {
       native_american: number;
       pacific_islander: number;
       multiracial: number;
-    }[]
+    }>
   > {
     try {
       // Ensure the historical table exists
-      await this.createMembershipHistoricalTable(ncesCode);
+      const createTableQuery = await this.createMembershipHistoricalTable(ncesCode);
 
       // Query enrollment by year and race/ethnicity using CASE WHEN
       // This ensures we get a value for every race/ethnicity category in every year
@@ -394,13 +423,13 @@ export class DataService {
           multiracial: duckDBService.getScalarValue(table, i, 'multiracial'),
         });
       }
-      return result;
+      return {rows: result, sql: standaloneSQL(createTableQuery, query)};
     } catch (error) {
       console.error(
         `Failed to get historical enrollment by race/ethnicity for ${ncesCode}:`,
         error
       );
-      return [];
+      return {rows: [], sql: ''};
     }
   }
 
@@ -410,10 +439,10 @@ export class DataService {
    */
   async getHistoricalEnrollmentBySex(
     ncesCode: string
-  ): Promise<{school_year: string; male: number; female: number}[]> {
+  ): Promise<QueryResult<{school_year: string; male: number; female: number}>> {
     try {
       // Ensure the historical table exists
-      await this.createMembershipHistoricalTable(ncesCode);
+      const createTableQuery = await this.createMembershipHistoricalTable(ncesCode);
 
       // Query enrollment by year and sex using CASE WHEN
       // This ensures we get a value for both Male and Female in every year
@@ -437,10 +466,10 @@ export class DataService {
           female: duckDBService.getScalarValue(table, i, 'female'),
         });
       }
-      return result;
+      return {rows: result, sql: standaloneSQL(createTableQuery, query)};
     } catch (error) {
       console.error(`Failed to get historical enrollment by sex for ${ncesCode}:`, error);
-      return [];
+      return {rows: [], sql: ''};
     }
   }
 
@@ -450,10 +479,10 @@ export class DataService {
   async getStudentsByGrade(
     schoolCode: string,
     options: MembershipQueryOptions = {}
-  ): Promise<{grade: string; student_count: number}[]> {
+  ): Promise<QueryResult<{grade: string; student_count: number}>> {
     try {
       // Ensure the table exists first
-      await this.createSchoolMembershipTable(schoolCode, options);
+      const createTableQuery = await this.createSchoolMembershipTable(schoolCode, options);
 
       // Query students by grade with proper ordering
       const gradeQuery = `
@@ -499,10 +528,10 @@ export class DataService {
           student_count: duckDBService.getScalarValue(table, i, 'student_count'),
         });
       }
-      return result;
+      return {rows: result, sql: standaloneSQL(createTableQuery, gradeQuery)};
     } catch (error) {
       console.error(`Failed to get students by grade for ${schoolCode}:`, error);
-      return [];
+      return {rows: [], sql: ''};
     }
   }
 
@@ -515,7 +544,7 @@ export class DataService {
   ): Promise<SchoolSummary | null> {
     try {
       // Ensure the table exists first
-      await this.createSchoolMembershipTable(schoolCode, options);
+      const createTableQuery = await this.createSchoolMembershipTable(schoolCode, options);
 
       // Get all summary stats from the in-memory table
       const summaryQuery = `
@@ -570,6 +599,7 @@ export class DataService {
             Female: duckDBService.getScalarValue(table, 0, 'female_count'),
           },
         },
+        sql: standaloneSQL(createTableQuery, summaryQuery),
       };
     } catch (error) {
       console.error(`Failed to get school summary for ${schoolCode}:`, error);
@@ -591,7 +621,7 @@ export class DataService {
   ): Promise<DistrictSummary | null> {
     try {
       // Ensure the table exists first
-      await this.createDistrictMembershipTable(districtCode, options);
+      const createTableQuery = await this.createDistrictMembershipTable(districtCode, options);
 
       // Get all summary stats from the in-memory table
       const summaryQuery = `
@@ -647,6 +677,7 @@ export class DataService {
             Female: duckDBService.getScalarValue(table, 0, 'female_count'),
           },
         },
+        sql: standaloneSQL(createTableQuery, summaryQuery),
       };
     } catch (error) {
       console.error(`Failed to get district summary for ${districtCode}:`, error);

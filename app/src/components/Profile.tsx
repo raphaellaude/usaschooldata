@@ -38,7 +38,10 @@ export default function Profile() {
         ? directoryInfo?.school_year || DEFAULT_SCHOOL_YEAR
         : undefined);
   const entityType: 'district' | 'school' = ncesCode.length === 12 ? 'school' : 'district';
-  const [gradeData, setGradeData] = React.useState<{grade: string; student_count: number}[]>([]);
+  const [gradeData, setGradeData] = React.useState<{
+    rows: {grade: string; student_count: number}[];
+    sql: string;
+  }>({rows: [], sql: ''});
   const [copiedLink, setCopiedLink] = React.useState<string | null>(null);
   const summaryCardRef = React.useRef<HTMLDivElement>(null);
   const summaryColumnRef = React.useRef<HTMLDivElement>(null);
@@ -46,6 +49,7 @@ export default function Profile() {
   const {
     summary,
     membershipData,
+    membershipSQL,
     isLoading: dataLoading,
     error: dataError,
     yearNotAvailable,
@@ -81,7 +85,7 @@ export default function Profile() {
       setGradeData(data);
     } catch (error) {
       console.error('Failed to load grade data:', error);
-      setGradeData([]);
+      setGradeData({rows: [], sql: ''});
     }
   };
 
@@ -123,7 +127,7 @@ export default function Profile() {
 
   const renderOverview = () => {
     // Prepare grade data for the bar chart
-    const gradeChartData = gradeData.map(item => ({
+    const gradeChartData = gradeData.rows.map(item => ({
       label: item.grade,
       value: item.student_count,
     }));
@@ -151,6 +155,7 @@ export default function Profile() {
                 data={gradeChartData}
                 filename="students-by-grade"
                 className="lg:col-span-2"
+                sql={gradeData.sql}
               >
                 <div className="rounded-lg">
                   <h4 className="text-lg font-medium text-gray-900 mb-4">Students by grade</h4>
@@ -218,7 +223,7 @@ export default function Profile() {
         </h3>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Sex Demographics - Doughnut Chart */}
-          <CopyableWrapper data={sexData} filename="gender-demographics">
+          <CopyableWrapper data={sexData} filename="gender-demographics" sql={summary.sql}>
             <div className="rounded-lg">
               <h4 className="text-lg font-medium text-gray-900 mb-4">Sex</h4>
               <div className="flex flex-col">
@@ -232,6 +237,7 @@ export default function Profile() {
             data={raceData}
             filename="race-ethnicity-demographics"
             className="lg:col-span-2"
+            sql={summary.sql}
           >
             <div className="rounded-lg">
               <h4 className="text-lg font-medium text-gray-900 mb-4">Race & ethnicity</h4>
@@ -265,7 +271,7 @@ export default function Profile() {
       </h3>
       {membershipData.length > 0 ? (
         <div>
-          <CopyableWrapper data={membershipData} filename="membership-data">
+          <CopyableWrapper data={membershipData} filename="membership-data" sql={membershipSQL}>
             <p className="text-gray-600 mb-4">Showing {membershipData.length} records</p>
             <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
               <div className="max-h-96 overflow-auto">

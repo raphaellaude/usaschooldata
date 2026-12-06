@@ -17,6 +17,7 @@ export interface HistoricalEnrollmentData {
     multiracial: number;
   }[];
   bySex: {school_year: string; male: number; female: number}[];
+  sql: Record<BreakdownType, string>;
   isLoading: boolean;
   error: string | null;
   isTableReady: boolean;
@@ -47,6 +48,11 @@ export function useHistoricalEnrollment(
     }[]
   >([]);
   const [bySex, setBySex] = useState<{school_year: string; male: number; female: number}[]>([]);
+  const [sql, setSQL] = useState<Record<BreakdownType, string>>({
+    none: '',
+    race_ethnicity: '',
+    sex: '',
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isTableReady, setIsTableReady] = useState(false);
@@ -90,7 +96,7 @@ export function useHistoricalEnrollment(
       // Now fetch the default view (total enrollment by year)
       // This is fast because it's querying from the in-memory table
       const yearData = await dataService.getHistoricalEnrollmentByYear(ncesCode);
-      setByYear(yearData);
+      setByYear(yearData.rows);
 
       // Pre-fetch the breakdown data as well since the table is already loaded
       // This makes switching between views instant
@@ -99,8 +105,9 @@ export function useHistoricalEnrollment(
         dataService.getHistoricalEnrollmentBySex(ncesCode),
       ]);
 
-      setByRaceEthnicity(raceData);
-      setBySex(sexData);
+      setByRaceEthnicity(raceData.rows);
+      setBySex(sexData.rows);
+      setSQL({none: yearData.sql, race_ethnicity: raceData.sql, sex: sexData.sql});
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : 'Failed to load historical enrollment data';
@@ -115,6 +122,7 @@ export function useHistoricalEnrollment(
     byYear,
     byRaceEthnicity,
     bySex,
+    sql,
     isLoading,
     error,
     isTableReady,
