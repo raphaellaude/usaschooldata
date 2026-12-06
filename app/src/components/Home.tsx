@@ -104,7 +104,11 @@ export default function Home() {
   const {results, isSearching, error: searchError} = useSchoolSearch(searchQuery, filters, 50);
 
   const hasActiveFilters =
-    filters.stateCode || filters.schoolType || filters.schoolLevel || filters.charter;
+    filters.kind ||
+    filters.stateCode ||
+    filters.schoolType ||
+    filters.schoolLevel ||
+    filters.charter;
 
   // Update searchQuery when URL param changes
   useEffect(() => {
@@ -213,6 +217,20 @@ export default function Home() {
             {/* Filters - Inline dropdowns */}
             <div className="mt-3 flex flex-wrap gap-3">
               <select
+                value={filters.kind || ''}
+                onChange={e =>
+                  setFilters(prev => ({
+                    ...prev,
+                    kind: (e.target.value || undefined) as SearchFilters['kind'],
+                  }))
+                }
+                className="px-2 py-1.5 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="">Schools & districts</option>
+                <option value="school">Schools</option>
+                <option value="district">Districts</option>
+              </select>
+              <select
                 value={filters.stateCode || ''}
                 onChange={e =>
                   setFilters(prev => ({
@@ -282,6 +300,12 @@ export default function Home() {
             {/* Filter chips row */}
             {hasActiveFilters && (
               <div className="flex flex-wrap items-center gap-2 mt-3">
+                {filters.kind && (
+                  <FilterChip
+                    label={filters.kind === 'district' ? 'Districts' : 'Schools'}
+                    onRemove={() => setFilters(prev => ({...prev, kind: undefined}))}
+                  />
+                )}
                 {filters.stateCode && (
                   <FilterChip
                     label={

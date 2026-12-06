@@ -211,11 +211,33 @@ def districts():
         f"SELECT GEOID, NAME, geom FROM st_read('/vsizip/{z}/{z.stem}.shp')"
         for z in zips
     )
+    with open(str(SCHEMAS_DIR / "config.yml")) as f:
+        config = yaml.safe_load(f.read())
+
+    lea_reads = []
+    for yr in MEMBERSHIP_ALL_YEARS:
+        zip_path = (
+            Path(DIRECTORY) / "raw" / "directory" / config["directory"][yr]["zip_name"]
+        )
+        csv = get_all_csvs_in_zip(zip_path)[0]
+        clean_csv_to_utf8(csv)
+        lea_reads.append(
+            f"SELECT LEAID AS leaid, LEA_NAME AS name, '{yr}' AS yr FROM read_csv('{csv}', all_varchar = true)"
+        )
+
     conn.execute(f"""
     CREATE TABLE districts AS
-    SELECT GEOID AS leaid, NAME AS name, geom
-    FROM ({reads})
-    WHERE NAME <> 'School District Not Defined'
+    SELECT leaid, coalesce(t.name, l.name) AS name, t.geom
+    FROM (
+        SELECT GEOID AS leaid, NAME AS name, geom
+        FROM ({reads})
+        WHERE NAME <> 'School District Not Defined'
+    ) t
+    FULL JOIN (
+        SELECT leaid, name
+        FROM ({" UNION ALL ".join(lea_reads)})
+        QUALIFY ROW_NUMBER() OVER (PARTITION BY leaid ORDER BY yr DESC) = 1
+    ) l USING (leaid)
     """)
 
     conn.execute(f"""
@@ -235,7 +257,7 @@ def districts():
     geojson_path = "/tmp/districts.geojsonseq"
     os.makedirs(f"{DIRECTORY}/tiles", exist_ok=True)
     conn.execute(f"""
-    COPY (SELECT leaid, geom FROM districts ORDER BY leaid)
+    COPY (SELECT leaid, geom FROM districts WHERE geom IS NOT NULL ORDER BY leaid)
     TO '{geojson_path}' (FORMAT GDAL, DRIVER 'GeoJSONSeq');
     """)
 
