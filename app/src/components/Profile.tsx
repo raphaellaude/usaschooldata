@@ -62,7 +62,8 @@ export default function Profile() {
   // since DuckDB WASM executes queries serially
   const historicalEnrollmentData = useHistoricalEnrollment(
     ncesCode,
-    !dataLoading && !directoryLoading // Only start loading after summary and directory complete
+    !dataLoading && !directoryLoading, // Only start loading after summary and directory complete
+    year
   );
 
   // Handle automatic fallback to default year when requested year is not available
@@ -441,15 +442,13 @@ export default function Profile() {
               Failed to load historical enrollment data: {historicalEnrollmentData.error}
             </p>
           </div>
-        ) : historicalEnrollmentData.byYear.length > 0 ? (
+        ) : (
           <div className="rounded-lg">
             <HistoricalEnrollmentChart
               historicalData={historicalEnrollmentData}
               currentYear={year}
             />
           </div>
-        ) : (
-          <p className="text-gray-600">No historical enrollment data available</p>
         )}
       </div>
     );
