@@ -1,4 +1,4 @@
-import {useState, useEffect, useMemo} from 'react';
+import React, {useState, useEffect, useMemo, useRef} from 'react';
 import {Link as RouterLink, useSearchParams} from 'react-router-dom';
 import {Button, Callout, Link, Select, Spinner, Table, Text, TextField} from '../design-system';
 import {useSchoolSearch} from '../hooks/useSchoolSearch';
@@ -81,6 +81,8 @@ const US_STATES = [
   {code: 'WY', name: 'Wyoming'},
 ];
 
+const SchoolMap = React.lazy(() => import('./SchoolMap'));
+
 const columnHelper = createColumnHelper<SchoolSearchResult>();
 
 const ALL = 'all';
@@ -132,6 +134,7 @@ export default function Home() {
   const [filters, setFilters] = useState<SearchFilters>({});
   const {isInitialized, isLoading: dbLoading, error: dbError} = useDuckDB();
   const {results, isSearching, error: searchError} = useSchoolSearch(searchQuery, filters, 50);
+  const controlsRef = useRef<HTMLDivElement>(null);
 
   const hasActiveFilters =
     filters.kind ||
@@ -227,173 +230,187 @@ export default function Home() {
   });
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-8">
-      <div className="text-left mb-8">
-        {dbLoading && <Text className="mb-4 block text-muted">Setting things up...</Text>}
-        {dbError && (
-          <Callout.Root color="red" className="mb-4">
-            <Callout.Text>Error: {dbError}</Callout.Text>
-          </Callout.Root>
-        )}
-        {isInitialized && (
-          <div>
-            <TextField.Root
-              size="3"
-              placeholder="Search for schools or districts by name..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-            >
-              {isSearching && (
-                <TextField.Slot side="right">
-                  <Spinner />
-                </TextField.Slot>
-              )}
-            </TextField.Root>
-
-            <div className="mt-3 flex flex-wrap gap-3">
-              <FilterSelect
-                value={filters.kind}
-                allLabel="Schools & districts"
-                options={[
-                  {value: 'school', label: 'Schools'},
-                  {value: 'district', label: 'Districts'},
-                ]}
-                onChange={v => setFilters(prev => ({...prev, kind: v as SearchFilters['kind']}))}
-              />
-              <FilterSelect
-                value={filters.stateCode}
-                allLabel="State"
-                options={US_STATES.map(state => ({value: state.code, label: state.name}))}
-                onChange={v => setFilters(prev => ({...prev, stateCode: v}))}
-              />
-              <FilterSelect
-                value={filters.schoolLevel}
-                allLabel="Level"
-                options={SCHOOL_LEVELS}
-                onChange={v => setFilters(prev => ({...prev, schoolLevel: v}))}
-              />
-              <FilterSelect
-                value={filters.schoolType}
-                allLabel="Type"
-                options={SCHOOL_TYPES}
-                onChange={v =>
-                  setFilters(prev => ({...prev, schoolType: v ? Number(v) : undefined}))
-                }
-              />
-              <FilterSelect
-                value={filters.charter}
-                allLabel="All schools"
-                options={[
-                  {value: 'No', label: 'Regular schools'},
-                  {value: 'Yes', label: 'Charter schools'},
-                ]}
-                onChange={v => setFilters(prev => ({...prev, charter: v}))}
-              />
-            </div>
-
-            {hasActiveFilters && (
-              <div className="flex flex-wrap items-center gap-2 mt-3">
-                {filters.kind && (
-                  <FilterChip
-                    label={filters.kind === 'district' ? 'Districts' : 'Schools'}
-                    onRemove={() => setFilters(prev => ({...prev, kind: undefined}))}
-                  />
-                )}
-                {filters.stateCode && (
-                  <FilterChip
-                    label={
-                      US_STATES.find(s => s.code === filters.stateCode)?.name || filters.stateCode
-                    }
-                    onRemove={() => setFilters(prev => ({...prev, stateCode: undefined}))}
-                  />
-                )}
-                {filters.schoolLevel && (
-                  <FilterChip
-                    label={filters.schoolLevel}
-                    onRemove={() => setFilters(prev => ({...prev, schoolLevel: undefined}))}
-                  />
-                )}
-                {filters.schoolType && (
-                  <FilterChip
-                    label={
-                      SCHOOL_TYPES.find(t => t.value === filters.schoolType)?.label || 'Unknown'
-                    }
-                    onRemove={() => setFilters(prev => ({...prev, schoolType: undefined}))}
-                  />
-                )}
-                {filters.charter && (
-                  <FilterChip
-                    label={filters.charter === 'Yes' ? 'Charter' : 'Non-charter'}
-                    onRemove={() => setFilters(prev => ({...prev, charter: undefined}))}
-                  />
-                )}
-                <Button variant="ghost" size="1" onClick={() => setFilters({})} className="ml-2">
-                  Clear all
-                </Button>
-                <Text size="2" className="ml-auto text-muted">
-                  {results.length} results
-                </Text>
-              </div>
-            )}
-
-            {results.length > 0 && !hasActiveFilters && (
-              <Text as="div" size="2" className="mt-2 text-muted">
-                {results.length} results
-              </Text>
-            )}
-
-            {searchError && (
-              <Callout.Root color="red" className="mt-3">
-                <Callout.Text>Error: {searchError}</Callout.Text>
+    <div className="relative min-h-80 flex-grow bg-wash">
+      <div className="absolute inset-0">
+        <React.Suspense fallback={null}>
+          <SchoolMap insetRef={controlsRef} />
+        </React.Suspense>
+      </div>
+      <div className="pointer-events-none absolute inset-0 max-w-5xl mx-auto px-6 py-8">
+        <div className="pointer-events-auto max-h-full overflow-auto border border-rule bg-white p-6 text-left">
+          <div ref={controlsRef}>
+            {dbLoading && <Text className="block text-muted">Setting things up...</Text>}
+            {dbError && (
+              <Callout.Root color="red">
+                <Callout.Text>Error: {dbError}</Callout.Text>
               </Callout.Root>
             )}
+            {isInitialized && (
+              <>
+                <TextField.Root
+                  size="3"
+                  placeholder="Search for schools or districts by name..."
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                >
+                  {isSearching && (
+                    <TextField.Slot side="right">
+                      <Spinner />
+                    </TextField.Slot>
+                  )}
+                </TextField.Root>
 
-            {searchQuery.length > 0 && searchQuery.length < 3 && !hasActiveFilters && (
-              <Text as="div" size="2" className="mt-3 text-muted">
-                Type at least 3 characters to search
-              </Text>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <FilterSelect
+                    value={filters.kind}
+                    allLabel="Schools & districts"
+                    options={[
+                      {value: 'school', label: 'Schools'},
+                      {value: 'district', label: 'Districts'},
+                    ]}
+                    onChange={v =>
+                      setFilters(prev => ({...prev, kind: v as SearchFilters['kind']}))
+                    }
+                  />
+                  <FilterSelect
+                    value={filters.stateCode}
+                    allLabel="State"
+                    options={US_STATES.map(state => ({value: state.code, label: state.name}))}
+                    onChange={v => setFilters(prev => ({...prev, stateCode: v}))}
+                  />
+                  <FilterSelect
+                    value={filters.schoolLevel}
+                    allLabel="Level"
+                    options={SCHOOL_LEVELS}
+                    onChange={v => setFilters(prev => ({...prev, schoolLevel: v}))}
+                  />
+                  <FilterSelect
+                    value={filters.schoolType}
+                    allLabel="Type"
+                    options={SCHOOL_TYPES}
+                    onChange={v =>
+                      setFilters(prev => ({...prev, schoolType: v ? Number(v) : undefined}))
+                    }
+                  />
+                  <FilterSelect
+                    value={filters.charter}
+                    allLabel="All schools"
+                    options={[
+                      {value: 'No', label: 'Regular schools'},
+                      {value: 'Yes', label: 'Charter schools'},
+                    ]}
+                    onChange={v => setFilters(prev => ({...prev, charter: v}))}
+                  />
+                </div>
+              </>
             )}
+          </div>
+          {isInitialized && (
+            <div>
+              {hasActiveFilters && (
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  {filters.kind && (
+                    <FilterChip
+                      label={filters.kind === 'district' ? 'Districts' : 'Schools'}
+                      onRemove={() => setFilters(prev => ({...prev, kind: undefined}))}
+                    />
+                  )}
+                  {filters.stateCode && (
+                    <FilterChip
+                      label={
+                        US_STATES.find(s => s.code === filters.stateCode)?.name || filters.stateCode
+                      }
+                      onRemove={() => setFilters(prev => ({...prev, stateCode: undefined}))}
+                    />
+                  )}
+                  {filters.schoolLevel && (
+                    <FilterChip
+                      label={filters.schoolLevel}
+                      onRemove={() => setFilters(prev => ({...prev, schoolLevel: undefined}))}
+                    />
+                  )}
+                  {filters.schoolType && (
+                    <FilterChip
+                      label={
+                        SCHOOL_TYPES.find(t => t.value === filters.schoolType)?.label || 'Unknown'
+                      }
+                      onRemove={() => setFilters(prev => ({...prev, schoolType: undefined}))}
+                    />
+                  )}
+                  {filters.charter && (
+                    <FilterChip
+                      label={filters.charter === 'Yes' ? 'Charter' : 'Non-charter'}
+                      onRemove={() => setFilters(prev => ({...prev, charter: undefined}))}
+                    />
+                  )}
+                  <Button variant="ghost" size="1" onClick={() => setFilters({})} className="ml-2">
+                    Clear all
+                  </Button>
+                  <Text size="2" className="ml-auto text-muted">
+                    {results.length} results
+                  </Text>
+                </div>
+              )}
 
-            {results.length > 0 && (
-              <Table.Root variant="surface" className="mt-3">
-                <Table.Header>
-                  {table.getHeaderGroups().map(headerGroup => (
-                    <Table.Row key={headerGroup.id}>
-                      {headerGroup.headers.map(header => (
-                        <Table.ColumnHeaderCell key={header.id}>
-                          {header.isPlaceholder
-                            ? null
-                            : flexRender(header.column.columnDef.header, header.getContext())}
-                        </Table.ColumnHeaderCell>
-                      ))}
-                    </Table.Row>
-                  ))}
-                </Table.Header>
-                <Table.Body>
-                  {table.getRowModel().rows.map(row => (
-                    <Table.Row key={row.id}>
-                      {row.getVisibleCells().map(cell => (
-                        <Table.Cell key={cell.id}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </Table.Cell>
-                      ))}
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            )}
-
-            {(searchQuery.length >= 3 || hasActiveFilters) &&
-              results.length === 0 &&
-              !isSearching && (
-                <Text as="div" className="mt-3 border border-rule bg-white p-4 text-muted">
-                  No schools found
-                  {searchQuery.length >= 3 && ` matching "${searchQuery}"`}
-                  {hasActiveFilters && ' with the selected filters'}
+              {results.length > 0 && !hasActiveFilters && (
+                <Text as="div" size="2" className="mt-2 text-muted">
+                  {results.length} results
                 </Text>
               )}
-          </div>
-        )}
+
+              {searchError && (
+                <Callout.Root color="red" className="mt-3">
+                  <Callout.Text>Error: {searchError}</Callout.Text>
+                </Callout.Root>
+              )}
+
+              {searchQuery.length > 0 && searchQuery.length < 3 && !hasActiveFilters && (
+                <Text as="div" size="2" className="mt-3 text-muted">
+                  Type at least 3 characters to search
+                </Text>
+              )}
+
+              {results.length > 0 && (
+                <Table.Root variant="surface" className="mt-3">
+                  <Table.Header>
+                    {table.getHeaderGroups().map(headerGroup => (
+                      <Table.Row key={headerGroup.id}>
+                        {headerGroup.headers.map(header => (
+                          <Table.ColumnHeaderCell key={header.id}>
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(header.column.columnDef.header, header.getContext())}
+                          </Table.ColumnHeaderCell>
+                        ))}
+                      </Table.Row>
+                    ))}
+                  </Table.Header>
+                  <Table.Body>
+                    {table.getRowModel().rows.map(row => (
+                      <Table.Row key={row.id}>
+                        {row.getVisibleCells().map(cell => (
+                          <Table.Cell key={cell.id}>
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </Table.Cell>
+                        ))}
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table.Root>
+              )}
+
+              {(searchQuery.length >= 3 || hasActiveFilters) &&
+                results.length === 0 &&
+                !isSearching && (
+                  <Text as="div" className="mt-3 border border-rule bg-white p-4 text-muted">
+                    No schools found
+                    {searchQuery.length >= 3 && ` matching "${searchQuery}"`}
+                    {hasActiveFilters && ' with the selected filters'}
+                  </Text>
+                )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

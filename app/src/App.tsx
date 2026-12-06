@@ -11,7 +11,7 @@ function App() {
       <DesignSystem>
         <div className="min-h-screen flex flex-col">
           <Header />
-          <main className="flex-grow">
+          <main className="flex flex-grow flex-col">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/profiles/:id" element={<Profile />} />
