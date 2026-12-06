@@ -10,7 +10,7 @@ import BarChart from './charts/BarChart';
 import HistoricalEnrollmentChart from './charts/HistoricalEnrollmentChart';
 import CopyableWrapper from './CopyableWrapper';
 import GradeBand from './GradeBand';
-import {DEFAULT_SCHOOL_YEAR} from '../constants';
+import {DEFAULT_SCHOOL_YEAR, FRL_COLORS} from '../constants';
 import {Link1Icon, ExternalLinkIcon} from '@radix-ui/react-icons';
 
 const SchoolMap = React.lazy(() => import('./SchoolMap'));
@@ -247,6 +247,84 @@ export default function Profile() {
             </div>
           </CopyableWrapper>
         </div>
+      </div>
+    );
+  };
+
+  const renderLunch = () => {
+    const frl = historicalEnrollmentData.frlByYear.find(d => d.school_year === year);
+    const totalEnrollment = summary?.totalEnrollment ?? 0;
+    const lunchData =
+      frl?.eligible != null
+        ? [
+            {label: 'Free lunch', value: frl.free_lunch ?? 0},
+            {label: 'Reduced-price lunch', value: frl.reduced_price_lunch ?? 0},
+            {
+              label: 'Free or reduced-price, not split',
+              value: frl.free_or_reduced_not_split ?? 0,
+            },
+            {label: 'Other students', value: Math.max(0, totalEnrollment - frl.eligible)},
+          ]
+        : [];
+
+    return (
+      <div>
+        <h3 className="text-sm font-semibold text-gray-600 mb-6 group">
+          <a
+            href="#lunch"
+            className="hover:text-gray-900 inline-flex items-center gap-2"
+            onClick={e => {
+              e.preventDefault();
+              copyLinkToClipboard('#lunch');
+              window.location.hash = 'lunch';
+            }}
+          >
+            Free & Reduced-Price Lunch
+            <Link1Icon
+              className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '#lunch' ? 'text-green-600' : ''}`}
+            />
+          </a>
+        </h3>
+        {frl?.eligible != null ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="rounded-lg">
+              <div className="text-lg font-medium text-gray-900 mb-4">Eligible students</div>
+              <div className="text-6xl font-bold text-gray-900">
+                {totalEnrollment > 0
+                  ? `${Math.round((frl.eligible / totalEnrollment) * 100)}%`
+                  : frl.eligible.toLocaleString()}
+              </div>
+              <p className="text-gray-600 mt-2">
+                {frl.eligible.toLocaleString()} students eligible for free or reduced-price lunch
+              </p>
+              {frl.direct_certification != null && (
+                <p className="text-gray-600 mt-2">
+                  {frl.direct_certification.toLocaleString()} students directly certified
+                </p>
+              )}
+            </div>
+            <CopyableWrapper
+              data={lunchData}
+              filename="lunch-eligibility"
+              sql={historicalEnrollmentData.sql.frl}
+              className="lg:col-span-2"
+            >
+              <div className="rounded-lg">
+                <h4 className="text-lg font-medium text-gray-900 mb-4">Lunch eligibility</h4>
+                <DoughnutChart
+                  data={lunchData}
+                  width={280}
+                  height={240}
+                  colorMapping={FRL_COLORS}
+                />
+              </div>
+            </CopyableWrapper>
+          </div>
+        ) : historicalEnrollmentData.isLoading ? (
+          <p className="text-gray-400 animate-pulse">Loading lunch program data...</p>
+        ) : (
+          <p className="text-gray-600">No lunch program data reported for {year}</p>
+        )}
       </div>
     );
   };
@@ -489,6 +567,9 @@ export default function Profile() {
               <a href="#demographics" className="text-blue-600 hover:text-blue-800 text-sm">
                 &rarr; Demographics
               </a>
+              <a href="#lunch" className="text-blue-600 hover:text-blue-800 text-sm">
+                &rarr; Lunch Eligibility
+              </a>
               <a href="#data" className="text-blue-600 hover:text-blue-800 text-sm">
                 &rarr; Raw Data
               </a>
@@ -588,6 +669,7 @@ export default function Profile() {
           <div className="space-y-12">
             <section id="overview">{renderOverview()}</section>
             <section id="demographics">{renderDemographics()}</section>
+            <section id="lunch">{renderLunch()}</section>
             <section id="data">{renderRawData()}</section>
             <section id="historical-enrollment">{renderHistoricalEnrollment()}</section>
           </div>

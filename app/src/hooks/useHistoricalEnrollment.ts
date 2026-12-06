@@ -1,8 +1,8 @@
 import {useState, useEffect} from 'react';
-import {dataService} from '../services/dataService';
+import {dataService, type FrlYear} from '../services/dataService';
 import {useDuckDB} from './useDuckDB';
 
-export type BreakdownType = 'none' | 'race_ethnicity' | 'sex';
+export type BreakdownType = 'none' | 'race_ethnicity' | 'sex' | 'frl';
 
 export interface HistoricalEnrollmentData {
   byYear: {school_year: string; total_enrollment: number}[];
@@ -17,6 +17,7 @@ export interface HistoricalEnrollmentData {
     multiracial: number;
   }[];
   bySex: {school_year: string; male: number; female: number}[];
+  frlByYear: FrlYear[];
   sql: Record<BreakdownType, string>;
   isLoading: boolean;
   error: string | null;
@@ -48,10 +49,12 @@ export function useHistoricalEnrollment(
     }[]
   >([]);
   const [bySex, setBySex] = useState<{school_year: string; male: number; female: number}[]>([]);
+  const [frlByYear, setFrlByYear] = useState<FrlYear[]>([]);
   const [sql, setSQL] = useState<Record<BreakdownType, string>>({
     none: '',
     race_ethnicity: '',
     sex: '',
+    frl: '',
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +91,12 @@ export function useHistoricalEnrollment(
     setIsTableReady(false);
 
     try {
+      const frlData = await dataService.getFrlByYear(ncesCode).catch(err => {
+        console.error('Failed to load lunch program data:', err);
+        return {rows: [], sql: ''};
+      });
+      setFrlByYear(frlData.rows);
+
       // First, create the historical table with all years
       // This is the expensive operation that loads all the data
       await dataService.createMembershipHistoricalTable(ncesCode);
@@ -107,7 +116,12 @@ export function useHistoricalEnrollment(
 
       setByRaceEthnicity(raceData.rows);
       setBySex(sexData.rows);
-      setSQL({none: yearData.sql, race_ethnicity: raceData.sql, sex: sexData.sql});
+      setSQL({
+        none: yearData.sql,
+        race_ethnicity: raceData.sql,
+        sex: sexData.sql,
+        frl: frlData.sql,
+      });
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : 'Failed to load historical enrollment data';
@@ -122,6 +136,7 @@ export function useHistoricalEnrollment(
     byYear,
     byRaceEthnicity,
     bySex,
+    frlByYear,
     sql,
     isLoading,
     error,
