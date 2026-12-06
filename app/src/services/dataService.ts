@@ -64,6 +64,15 @@ export const GRADE_VALUES = [
   'Adult Education',
 ] as const;
 
+export interface FrlYear {
+  school_year: string;
+  free_lunch: number | null;
+  reduced_price_lunch: number | null;
+  free_or_reduced_not_split: number | null;
+  eligible: number | null;
+  direct_certification: number | null;
+}
+
 export class YearNotAvailableError extends Error {
   public requestedYear: string;
   public availableYears: string[];
@@ -442,6 +451,42 @@ export class DataService {
       console.error(`Failed to get historical enrollment by sex for ${ncesCode}:`, error);
       return [];
     }
+  }
+
+  async getFrlByYear(ncesCode: string): Promise<FrlYear[]> {
+    const stateLeaid = ncesCode.substring(0, 2);
+    const query = `
+      WITH schools AS (
+        SELECT
+          school_year,
+          free_lunch,
+          reduced_price_lunch,
+          direct_certification,
+          CASE
+            WHEN coalesce(free_lunch, reduced_price_lunch, free_and_reduced_lunch) IS NOT NULL
+            THEN greatest(
+              coalesce(free_and_reduced_lunch, 0),
+              coalesce(free_lunch, 0) + coalesce(reduced_price_lunch, 0)
+            )
+          END AS eligible
+        FROM lake.frl
+        WHERE state_leaid = '${stateLeaid}'
+          AND ncessch BETWEEN '${ncesCode}' AND '${ncesCode}99999'
+      )
+      SELECT
+        school_year,
+        SUM(free_lunch)::INTEGER AS free_lunch,
+        SUM(reduced_price_lunch)::INTEGER AS reduced_price_lunch,
+        (SUM(eligible) - coalesce(SUM(free_lunch), 0) - coalesce(SUM(reduced_price_lunch), 0))::INTEGER
+          AS free_or_reduced_not_split,
+        SUM(eligible)::INTEGER AS eligible,
+        SUM(direct_certification)::INTEGER AS direct_certification
+      FROM schools
+      GROUP BY school_year
+      ORDER BY school_year
+    `;
+    const table = await duckDBService.query(query);
+    return duckDBService.tableToArray(table);
   }
 
   /**

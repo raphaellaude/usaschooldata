@@ -1,5 +1,5 @@
 import {useState, useEffect} from 'react';
-import {dataService} from '../services/dataService';
+import {dataService, type FrlYear} from '../services/dataService';
 import {useDuckDB} from './useDuckDB';
 
 export type BreakdownType = 'none' | 'race_ethnicity' | 'sex';
@@ -17,6 +17,7 @@ export interface HistoricalEnrollmentData {
     multiracial: number;
   }[];
   bySex: {school_year: string; male: number; female: number}[];
+  frlByYear: FrlYear[];
   isLoading: boolean;
   error: string | null;
   isTableReady: boolean;
@@ -47,6 +48,7 @@ export function useHistoricalEnrollment(
     }[]
   >([]);
   const [bySex, setBySex] = useState<{school_year: string; male: number; female: number}[]>([]);
+  const [frlByYear, setFrlByYear] = useState<FrlYear[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isTableReady, setIsTableReady] = useState(false);
@@ -82,6 +84,13 @@ export function useHistoricalEnrollment(
     setIsTableReady(false);
 
     try {
+      setFrlByYear(
+        await dataService.getFrlByYear(ncesCode).catch(err => {
+          console.error('Failed to load lunch program data:', err);
+          return [];
+        })
+      );
+
       // First, create the historical table with all years
       // This is the expensive operation that loads all the data
       await dataService.createMembershipHistoricalTable(ncesCode);
@@ -115,6 +124,7 @@ export function useHistoricalEnrollment(
     byYear,
     byRaceEthnicity,
     bySex,
+    frlByYear,
     isLoading,
     error,
     isTableReady,
