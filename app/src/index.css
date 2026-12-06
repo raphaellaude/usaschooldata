@@ -1,8 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Rokkitt:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap');
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jost';
 @import '@radix-ui/themes/styles.css' layer(components);
 @import './design-system/theme.css' layer(components);
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
 
 @theme inline {
   --color-*: initial;
@@ -14,21 +18,17 @@
   --color-white: #fff;
   --color-ink: var(--ink);
   --color-rule: var(--rule);
-  --color-paper: var(--paper);
-  --color-muted: var(--gray-11);
-  --color-subtle: var(--gray-9);
-  --color-hairline: var(--gray-a6);
-  --color-wash: var(--gray-a2);
-  --color-red: var(--mondrian-red);
-  --color-blue: var(--mondrian-blue);
-  --color-yellow: var(--mondrian-yellow);
-
-  --font-sans: var(--default-font-family);
-  --font-display: var(--heading-font-family);
-  --font-mono: var(--code-font-family);
+  --color-muted: #4b5563;
+  --color-subtle: #9ca3af;
+  --color-hairline: #e5e7eb;
+  --color-wash: #f3f4f6;
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-success: var(--success);
 }
 
 @theme {
+  --font-display: 'Rokkitt', sans-serif;
   --animate-loading-dot: loading-dot 1.2s infinite;
 
   @keyframes loading-dot {

@@ -26,7 +26,7 @@ export {
 
 export function DesignSystem({children}: {children: ReactNode}) {
   return (
-    <Theme accentColor="gray" grayColor="sand" radius="none" panelBackground="solid">
+    <Theme accentColor="gray" grayColor="slate" radius="none" panelBackground="solid">
       {children}
     </Theme>
   );
@@ -58,7 +58,7 @@ export function SectionHeading({id, children}: {id: string; children: ReactNode}
       >
         {children}
         <Link1Icon
-          className={`h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100 ${copied ? 'text-blue' : 'text-muted'}`}
+          className={`h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100 ${copied ? 'text-success' : ''}`}
         />
       </a>
     </Heading>
@@ -70,7 +70,7 @@ export function Legend({items}: {items: {label: string; color: string}[]}) {
     <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
       {items.map(({label, color}) => (
         <div key={label} className="flex items-center gap-2">
-          <span className="h-3 w-3 border border-rule" style={{backgroundColor: color}} />
+          <span className="h-3 w-3" style={{backgroundColor: color}} />
           <span>{label}</span>
         </div>
       ))}

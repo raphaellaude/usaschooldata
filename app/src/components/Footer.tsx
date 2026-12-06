@@ -10,7 +10,7 @@ export default function Footer() {
             href="https://github.com/raphaellaude/usa-school-data"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-col items-start gap-2 text-ink hover:text-blue transition-colors"
+            className="flex flex-col items-start gap-2 text-muted hover:text-ink transition-colors"
           >
             <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path

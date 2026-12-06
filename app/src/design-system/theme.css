@@ -1,19 +1,18 @@
 :root {
-  --ink: #141414;
+  --ink: #111827;
   --rule: var(--ink);
-  --mondrian-red: #d42a1f;
-  --mondrian-blue: #1f4e9e;
-  --mondrian-yellow: #f3c316;
-  --paper: #f7f5ef;
+  --link: #2563eb;
+  --link-hover: #1e40af;
+  --success: #16a34a;
 }
 
 .radix-themes {
-  --default-font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --heading-font-family: 'Jost Variable', system-ui, sans-serif;
-  --color-background: var(--paper);
+  --default-font-family: system-ui, sans-serif;
+  --heading-font-family: system-ui, sans-serif;
+  --color-background: #fff;
   --color-panel-solid: #fff;
   --color-surface: #fff;
-  --focus-8: var(--mondrian-blue);
+  --focus-8: #3b82f6;
 
   --shadow-2: 0 0 0 1px var(--rule);
   --shadow-3: 0 0 0 1px var(--rule);
@@ -32,7 +31,7 @@
 .radix-themes[data-accent-color='gray'],
 [data-accent-color='gray'] {
   --accent-9: var(--ink);
-  --accent-10: #2e2e2e;
+  --accent-10: #1f2937;
   --accent-12: var(--ink);
   --accent-contrast: #fff;
   --accent-indicator: var(--ink);
@@ -49,7 +48,7 @@
 }
 
 .rt-TextFieldRoot:where(.rt-variant-surface):where(:focus-within) {
-  outline: 2px solid var(--mondrian-blue);
+  outline: 2px solid var(--focus-8);
   outline-offset: -1px;
 }
 
@@ -95,12 +94,12 @@
 }
 
 .rt-Link {
-  color: var(--mondrian-blue);
+  color: var(--link);
   text-decoration-color: currentColor;
 }
 
-.rt-Heading {
-  letter-spacing: -0.01em;
+.rt-Link:where(:any-link, button):where(:hover) {
+  color: var(--link-hover);
 }
 
 .maplibregl-ctrl-group,

@@ -1,61 +1,35 @@
-export const INK = '#141414';
-export const RED = '#d42a1f';
-export const BLUE = '#1f4e9e';
-export const YELLOW = '#f3c316';
-export const SKY = '#8fb0dc';
-export const ROSE = '#ec9a8f';
-export const CREAM = '#f7e3a1';
-export const STONE = '#8c877d';
-export const PEBBLE = '#d6d1c6';
-
-export const SERIES_COLOR = BLUE;
+export const DEFAULT_COLORS = [
+  '#87789c', // American Indian or Alaska Native
+  '#5eab46', // Asian
+  '#ffd400', // Black or African American
+  '#f181b3', // Hispanic/Latino
+  '#f04e23', // Native Hawaiian or Other Pacific Islander
+  '#6b4725', // Two or more races
+  '#2b87c8', // White
+];
 
 export const RACE_ETHNICITY_COLORS: Record<string, string> = {
-  'American Indian or Alaska Native': INK,
-  Asian: SKY,
-  'Asian or Pacific Islander': '#5d82bf',
-  'Black or African American': YELLOW,
-  'Hispanic/Latino': RED,
-  'Native Hawaiian or Other Pacific Islander': ROSE,
-  'Two or more races': STONE,
-  White: BLUE,
-  'Not reported': PEBBLE,
+  'American Indian or Alaska Native': '#87789c',
+  Asian: '#5eab46',
+  'Asian or Pacific Islander': '#9bcf3c',
+  'Black or African American': '#ffd400',
+  'Hispanic/Latino': '#f181b3',
+  'Native Hawaiian or Other Pacific Islander': '#f04e23',
+  'Two or more races': '#6b4725',
+  White: '#2b87c8',
+  'Not reported': '#9ca3af',
 };
 
 export const SEX_COLORS: Record<string, string> = {
-  Male: BLUE,
-  Female: YELLOW,
-  'Not reported': PEBBLE,
+  Male: DEFAULT_COLORS[0],
+  Female: DEFAULT_COLORS[1],
+  'Not reported': RACE_ETHNICITY_COLORS['Not reported'],
 };
 
 export const FRL_COLORS: Record<string, string> = {
-  'Free lunch': RED,
-  'Reduced-price lunch': ROSE,
-  'Free or reduced-price, not split': YELLOW,
-  'Other students': STONE,
-  'Not reported': PEBBLE,
-};
-
-export const CATEGORICAL = [BLUE, YELLOW, RED, INK, SKY, ROSE, STONE];
-
-export const MARK_STROKE = {stroke: INK, strokeWidth: 1, shapeRendering: 'crispEdges'} as const;
-
-export const FONT_FAMILY = "'Inter Variable', system-ui, sans-serif";
-
-export const AXIS_PROPS = {
-  stroke: INK,
-  tickStroke: INK,
-  tickLength: 4,
-} as const;
-
-export const TICK_LABEL = {
-  fontSize: 12,
-  fill: INK,
-  fontFamily: FONT_FAMILY,
-} as const;
-
-export const labelFill = (background: string) => {
-  const hex = background.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? INK : '#fff';
+  'Free lunch': '#f35eb7',
+  'Reduced-price lunch': '#f78fcc',
+  'Free or reduced-price, not split': '#fab7df',
+  'Other students': '#6b7280',
+  'Not reported': '#9ca3af',
 };

@@ -117,7 +117,7 @@ const FilterChip = ({label, onRemove}: {label: string; onRemove: () => void}) =>
     {label}
     <button
       onClick={onRemove}
-      className="ml-1 cursor-pointer text-muted hover:text-red"
+      className="ml-1 cursor-pointer text-muted hover:text-link"
       aria-label={`Remove ${label} filter`}
     >
       ×

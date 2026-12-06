@@ -3,7 +3,7 @@ import {Pie} from '@visx/shape';
 import {ParentSize} from '@visx/responsive';
 
 import {Legend} from '../../design-system';
-import {CATEGORICAL, FONT_FAMILY, INK, labelFill} from '../../design-system/charts';
+import {DEFAULT_COLORS} from '../../design-system/charts';
 
 interface DoughnutData {
   label: string;
@@ -45,7 +45,7 @@ const DoughnutChartInner = ({
           justifyContent: 'center',
         }}
       >
-        <p className="text-muted">No data available</p>
+        <p>No data available</p>
       </div>
     );
   }
@@ -55,7 +55,8 @@ const DoughnutChartInner = ({
     if (colorMapping && colorMapping[label]) {
       return colorMapping[label];
     }
-    return CATEGORICAL[index % CATEGORICAL.length];
+    // Use default colors cycling through the palette
+    return DEFAULT_COLORS[index % DEFAULT_COLORS.length];
   };
 
   const total = filteredData.reduce((sum, d) => sum + d.value, 0);
@@ -70,6 +71,7 @@ const DoughnutChartInner = ({
               pieValue={d => d.value}
               outerRadius={radius}
               innerRadius={radius - donutThickness}
+              padAngle={0.005}
             >
               {pie => {
                 return pie.arcs.map((arc, index) => {
@@ -78,20 +80,23 @@ const DoughnutChartInner = ({
                   const hasSpaceForLabel = arc.endAngle - arc.startAngle >= 0.1;
                   const arcPath = pie.path(arc) || '';
                   const percentage = ((value / total) * 100).toFixed(1);
-                  const color = getColor(label, index);
 
                   return (
                     <g key={`arc-${label}`}>
-                      <path d={arcPath} fill={color} stroke={INK} strokeWidth={1} />
+                      <path
+                        d={arcPath}
+                        fill={getColor(label, index)}
+                        stroke="white"
+                        strokeWidth={2}
+                      />
                       {hasSpaceForLabel && (
                         <text
                           x={centroidX}
                           y={centroidY}
                           dy=".33em"
                           fontSize={12}
-                          fontWeight={500}
-                          fontFamily={FONT_FAMILY}
-                          fill={labelFill(color)}
+                          fontWeight="bold"
+                          fill="white"
                           textAnchor="middle"
                           pointerEvents="none"
                         >
@@ -108,10 +113,8 @@ const DoughnutChartInner = ({
               x={0}
               y={0}
               dy=".33em"
-              fontSize={20}
-              fontWeight={500}
-              fontFamily="'Jost Variable', sans-serif"
-              fill={INK}
+              fontSize={16}
+              fontWeight="bold"
               textAnchor="middle"
               pointerEvents="none"
             >
@@ -119,13 +122,12 @@ const DoughnutChartInner = ({
             </text>
             <text
               x={0}
-              y={20}
+              y={18}
               dy=".33em"
               fontSize={12}
-              fontFamily={FONT_FAMILY}
               textAnchor="middle"
               pointerEvents="none"
-              fill={INK}
+              fill="#666"
             >
               Total
             </text>

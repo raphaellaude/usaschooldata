@@ -28,7 +28,7 @@ export default function GradeBand({directoryInfo, showUngraded = false}: GradeBa
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex divide-x divide-rule border border-rule bg-white">
+      <div className="flex">
         {GRADES.map(grade => {
           const hasGrade =
             directoryInfo[grade.key] === 'Yes' ||
@@ -38,7 +38,7 @@ export default function GradeBand({directoryInfo, showUngraded = false}: GradeBa
             <div
               key={grade.key}
               className={`w-6 h-6 flex items-center justify-center text-xs ${
-                hasGrade ? 'bg-ink text-white' : 'text-subtle'
+                hasGrade ? 'bg-subtle text-white' : 'bg-wash text-subtle'
               }`}
               title={hasGrade ? `Grade ${grade.label}` : `No Grade ${grade.label}`}
             >
@@ -48,7 +48,7 @@ export default function GradeBand({directoryInfo, showUngraded = false}: GradeBa
         })}
       </div>
       {showUngraded && hasUngraded && (
-        <div className="ml-2 border border-rule bg-yellow px-2 py-1 text-xs text-ink">UG</div>
+        <div className="ml-2 px-2 py-1 bg-subtle text-white text-xs">UG</div>
       )}
     </div>
   );

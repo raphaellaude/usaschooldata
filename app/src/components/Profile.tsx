@@ -13,7 +13,7 @@ import GradeBand from './GradeBand';
 import {DEFAULT_SCHOOL_YEAR} from '../constants';
 import {Link1Icon, ExternalLinkIcon} from '@radix-ui/react-icons';
 import {Callout, Heading, Link, SectionHeading, Text} from '../design-system';
-import {FRL_COLORS, SEX_COLORS} from '../design-system/charts';
+import {FRL_COLORS} from '../design-system/charts';
 
 const SchoolMap = React.lazy(() => import('./SchoolMap'));
 
@@ -140,10 +140,10 @@ export default function Profile() {
         {summary ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div>
-              <Heading as="h4" size="3" weight="medium" className="mb-4">
+              <Heading as="h4" size="4" weight="medium" className="mb-4">
                 Total enrollment
               </Heading>
-              <div className="font-display text-7xl font-medium text-ink tabular-nums">
+              <div className="text-6xl font-bold text-ink">
                 {summary.totalEnrollment?.toLocaleString() || 'N/A'}
               </div>
             </div>
@@ -156,7 +156,7 @@ export default function Profile() {
                 sql={gradeData.sql}
               >
                 <div>
-                  <Heading as="h4" size="3" weight="medium" className="mb-4">
+                  <Heading as="h4" size="4" weight="medium" className="mb-4">
                     Students by grade
                   </Heading>
                   <div className="h-[400px]">
@@ -210,11 +210,11 @@ export default function Profile() {
           {/* Sex Demographics - Doughnut Chart */}
           <CopyableWrapper data={sexData} filename="gender-demographics" sql={summary.sql}>
             <div>
-              <Heading as="h4" size="3" weight="medium" className="mb-4">
+              <Heading as="h4" size="4" weight="medium" className="mb-4">
                 Sex
               </Heading>
               <div className="flex flex-col">
-                <DoughnutChart data={sexData} width={280} height={240} colorMapping={SEX_COLORS} />
+                <DoughnutChart data={sexData} width={280} height={240} />
               </div>
             </div>
           </CopyableWrapper>
@@ -227,7 +227,7 @@ export default function Profile() {
             sql={summary.sql}
           >
             <div>
-              <Heading as="h4" size="3" weight="medium" className="mb-4">
+              <Heading as="h4" size="4" weight="medium" className="mb-4">
                 Race & ethnicity
               </Heading>
               <div className="h-[300px]">
@@ -262,10 +262,10 @@ export default function Profile() {
         {frl?.eligible != null ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div>
-              <Heading as="h4" size="3" weight="medium" className="mb-4">
+              <Heading as="h4" size="4" weight="medium" className="mb-4">
                 Eligible students
               </Heading>
-              <div className="font-display text-7xl font-medium text-ink tabular-nums">
+              <div className="text-6xl font-bold text-ink">
                 {totalEnrollment > 0
                   ? `${Math.round((frl.eligible / totalEnrollment) * 100)}%`
                   : frl.eligible.toLocaleString()}
@@ -286,7 +286,7 @@ export default function Profile() {
               className="lg:col-span-2"
             >
               <div>
-                <Heading as="h4" size="3" weight="medium" className="mb-4">
+                <Heading as="h4" size="4" weight="medium" className="mb-4">
                   Lunch eligibility
                 </Heading>
                 <DoughnutChart
@@ -433,7 +433,7 @@ export default function Profile() {
                 : ''
             }
           >
-            <h1 className="text-4xl font-display font-medium text-ink flex items-center gap-3 mb-2 group">
+            <h1 className="text-4xl font-display font-semibold text-ink flex items-center gap-3 mb-2 group">
               {directoryLoading ? (
                 <span className="text-subtle">Loading...</span>
               ) : directoryInfo?.sch_name ? (
@@ -447,7 +447,7 @@ export default function Profile() {
                 >
                   {directoryInfo.sch_name}
                   <Link1Icon
-                    className={`w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '' ? 'text-blue' : 'text-muted'}`}
+                    className={`w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '' ? 'text-success' : ''}`}
                   />
                 </a>
               ) : (
@@ -470,7 +470,7 @@ export default function Profile() {
                   href={`https://nces.ed.gov/ccd/schoolsearch/school_detail.asp?Search=1&ID=${ncesCode}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue hover:text-ink inline-flex items-center gap-1"
+                  className="text-link hover:text-link-hover inline-flex items-center gap-1"
                   title="View on NCES School Search"
                 >
                   <ExternalLinkIcon className="w-3 h-3" />
@@ -550,7 +550,7 @@ export default function Profile() {
           <div className="space-y-12">
             <section id="overview">
               <div>
-                <Heading as="h4" size="3" weight="medium" className="mb-4">
+                <Heading as="h4" size="4" weight="medium" className="mb-4">
                   Total enrollment
                 </Heading>
                 <span className="text-subtle">Loading...</span>
@@ -561,7 +561,7 @@ export default function Profile() {
                 <SectionHeading id="demographics">Demographics</SectionHeading>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                   <div className="border border-rule bg-white p-6">
-                    <Heading as="h4" size="3" weight="medium" className="mb-4">
+                    <Heading as="h4" size="4" weight="medium" className="mb-4">
                       By Gender
                     </Heading>
                     <div className="flex flex-col items-center justify-center h-[280px] text-subtle">
@@ -569,7 +569,7 @@ export default function Profile() {
                     </div>
                   </div>
                   <div className="lg:col-span-2 border border-rule bg-white p-6">
-                    <Heading as="h4" size="3" weight="medium" className="mb-4">
+                    <Heading as="h4" size="4" weight="medium" className="mb-4">
                       By Race/Ethnicity
                     </Heading>
                     <div className="flex items-center justify-center h-[300px] text-subtle">

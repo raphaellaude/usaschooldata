@@ -7,18 +7,12 @@ import {ParentSize} from '@visx/responsive';
 import CopyableWrapper from '../CopyableWrapper';
 import Loading from '../Loading';
 import type {BreakdownType, HistoricalEnrollmentData} from '../../hooks/useHistoricalEnrollment';
-import {Checkbox, Legend, SegmentedControl, Slider, Text} from '../../design-system';
+import {Checkbox, Legend, SegmentedControl, Select, Slider, Text} from '../../design-system';
 import {
-  AXIS_PROPS,
-  FONT_FAMILY,
+  DEFAULT_COLORS,
   FRL_COLORS,
-  INK,
-  MARK_STROKE,
   RACE_ETHNICITY_COLORS,
-  SERIES_COLOR,
   SEX_COLORS,
-  TICK_LABEL,
-  labelFill,
 } from '../../design-system/charts';
 
 interface HistoricalEnrollmentChartProps {
@@ -165,7 +159,7 @@ const HistoricalEnrollmentChartInner = ({
       demographicKeys: keys,
       colorScale: scaleOrdinal<string, string>({
         domain: keys,
-        range: keys.map(k => colors[k] || SERIES_COLOR),
+        range: keys.map(k => colors[k] || DEFAULT_COLORS[0]),
       }),
     };
   }, [historicalData, breakdownType, isPercentStacked]);
@@ -247,7 +241,7 @@ const HistoricalEnrollmentChartInner = ({
             justifyContent: 'center',
           }}
         >
-          <p className="text-muted">No historical enrollment data available</p>
+          <p>No historical enrollment data available</p>
         </div>
       </div>
     );
@@ -298,8 +292,7 @@ const HistoricalEnrollmentChartInner = ({
                           y={barY}
                           width={barWidth}
                           height={barHeight}
-                          fill={SERIES_COLOR}
-                          {...MARK_STROKE}
+                          fill={DEFAULT_COLORS[0]}
                         />
                         {/* Value label */}
                         {showLabel && (
@@ -313,10 +306,9 @@ const HistoricalEnrollmentChartInner = ({
                                 ? `rotate(-90 ${barX + barWidth / 2} ${labelY})`
                                 : undefined
                             }
-                            fontSize={12}
-                            fontFamily={FONT_FAMILY}
-                            fontWeight={d.year === currentYear ? 700 : 400}
-                            fill={narrowBars ? '#fff' : INK}
+                            fontSize={narrowBars ? 12 : 14}
+                            fontWeight={d.year === currentYear ? 'bold' : 'normal'}
+                            fill={narrowBars ? 'white' : '#333'}
                             pointerEvents="none"
                           >
                             {label}
@@ -370,7 +362,6 @@ const HistoricalEnrollmentChartInner = ({
                                 height={bar.height}
                                 width={bar.width}
                                 fill={bar.color}
-                                {...MARK_STROKE}
                               />
                               {shouldShowLabel &&
                                 bar.height > (narrowBars ? label.length * 7 + 4 : 15) && (
@@ -383,8 +374,7 @@ const HistoricalEnrollmentChartInner = ({
                                       narrowBars ? `rotate(-90 ${labelX} ${labelY})` : undefined
                                     }
                                     fontSize={12}
-                                    fontFamily={FONT_FAMILY}
-                                    fill={labelFill(bar.color)}
+                                    fill="white"
                                     pointerEvents="none"
                                   >
                                     {label}
@@ -401,8 +391,15 @@ const HistoricalEnrollmentChartInner = ({
                 {/* Y Axis */}
                 <AxisLeft
                   scale={yScale}
-                  {...AXIS_PROPS}
-                  tickLabelProps={{...TICK_LABEL, textAnchor: 'end', dy: '0.33em', dx: '-0.25em'}}
+                  stroke="#333"
+                  tickStroke="#333"
+                  tickLabelProps={{
+                    fontSize: 14,
+                    textAnchor: 'end',
+                    dy: '0.33em',
+                    dx: '-0.25em',
+                    fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+                  }}
                   tickFormat={value => {
                     if (isPercentStacked) {
                       return `${value}%`;
@@ -417,13 +414,15 @@ const HistoricalEnrollmentChartInner = ({
                 <AxisBottom
                   top={innerHeight}
                   scale={xScale}
-                  {...AXIS_PROPS}
-                  hideTicks
+                  stroke="#333"
+                  tickStroke="transparent"
                   tickLabelProps={tickValue => ({
-                    ...TICK_LABEL,
+                    fontSize: 14,
                     textAnchor: 'middle',
                     dy: '0.33em',
-                    fontWeight: tickValue === currentYear ? 700 : 400,
+                    fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+                    // Bold the current year
+                    fontWeight: tickValue === currentYear ? 'bold' : 'normal',
                   })}
                   tickFormat={value => {
                     // Show shortened year format (e.g., "2023-2024" -> "23-24")
@@ -453,6 +452,13 @@ const HistoricalEnrollmentChartInner = ({
   );
 };
 
+const BREAKDOWNS: {value: BreakdownType; label: string}[] = [
+  {value: 'none', label: 'Total'},
+  {value: 'race_ethnicity', label: 'By Race/Ethnicity'},
+  {value: 'sex', label: 'By Gender'},
+  {value: 'frl', label: 'By Lunch Eligibility'},
+];
+
 // Control buttons component
 interface ControlButtonsProps {
   breakdownType: BreakdownType;
@@ -478,19 +484,34 @@ const ControlButtons = ({
   return (
     <>
       <SegmentedControl.Root
+        className="hidden sm:inline-grid"
         value={breakdownType}
         onValueChange={value => setBreakdownType(value as BreakdownType)}
       >
-        <SegmentedControl.Item value="none">Total</SegmentedControl.Item>
-        <SegmentedControl.Item value="race_ethnicity">By Race/Ethnicity</SegmentedControl.Item>
-        <SegmentedControl.Item value="sex">By Gender</SegmentedControl.Item>
-        <SegmentedControl.Item value="frl">By Lunch Eligibility</SegmentedControl.Item>
+        {BREAKDOWNS.map(({value, label}) => (
+          <SegmentedControl.Item key={value} value={value}>
+            {label}
+          </SegmentedControl.Item>
+        ))}
       </SegmentedControl.Root>
+      <Select.Root
+        value={breakdownType}
+        onValueChange={value => setBreakdownType(value as BreakdownType)}
+      >
+        <Select.Trigger className="sm:hidden" />
+        <Select.Content position="popper">
+          {BREAKDOWNS.map(({value, label}) => (
+            <Select.Item key={value} value={value}>
+              {label}
+            </Select.Item>
+          ))}
+        </Select.Content>
+      </Select.Root>
 
       <Text
         as="label"
         size="2"
-        className={`ml-4 flex items-center gap-2 ${breakdownType === 'none' ? 'invisible' : ''}`}
+        className={`flex items-center gap-2 sm:ml-4 ${breakdownType === 'none' ? 'invisible' : ''}`}
       >
         <Checkbox
           checked={isPercentStacked}
@@ -528,12 +549,12 @@ const YearRangeSlider = ({
   const hi = Math.max(lo, schoolYears.indexOf(yearRange[1]));
 
   return (
-    <div className="ml-auto flex items-center gap-3 text-sm text-ink">
+    <div className="flex w-full items-center gap-3 whitespace-nowrap text-sm text-ink sm:ml-auto sm:w-auto">
       <Loading className={isFetching ? '' : 'invisible'} />
       <span className="tabular-nums">{shortYear(schoolYears[lo])}</span>
       <Slider
         size="1"
-        className="w-56"
+        className="min-w-0 flex-1 sm:w-56 sm:flex-none"
         min={0}
         max={schoolYears.length - 1}
         step={1}
