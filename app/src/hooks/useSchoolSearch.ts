@@ -45,7 +45,15 @@ export function useSchoolSearch(
     const createTableQuery = `
       CREATE OR REPLACE TABLE school_directory AS
       WITH schools AS (
-        SELECT COLUMNS('^(ncessch|sch_name|lea_name|state_code|sch_type|sch_level|charter|school_year)$')
+        SELECT
+          ncessch,
+          sch_name,
+          lea_name,
+          state_code,
+          sch_type,
+          sch_level,
+          charter,
+          school_year
         FROM read_parquet('${dataDirectory}/directory.parquet')
         WHERE school_year_no = 1
       )
