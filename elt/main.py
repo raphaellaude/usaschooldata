@@ -1,7 +1,10 @@
 import logging
 import os
+import re
+import shutil
 import subprocess
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 import click
 import duckdb
@@ -11,12 +14,10 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from elt.constants import (
     DATA_URL,
     DIRECTORY,
-    GEOCODE_ALL_YEARS,
-    MEMBERSHIP_ALL_YEARS,
     SCHEMAS_DIR,
     SQL_DIR,
 )
-from elt.utils import clean_csv_to_utf8, get_all_csvs_in_zip, recursive_unzip
+from elt.utils import recursive_unzip, source_relation, url_filename
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -27,13 +28,74 @@ def cli():
     pass
 
 
+@cli.command(name="extract")
+@click.option(
+    "-d",
+    "--dataset",
+    type=click.Choice(
+        ["membership", "directory", "geocode", "frl", "universe", "tiger"]
+    ),
+    multiple=True,
+    required=False,
+)
+@click.option("-y", "--school-year", type=str, multiple=True, required=False)
+def extract(dataset: list[str], school_year: list[str]):
+    with open(str(SCHEMAS_DIR / "config.yml")) as f:
+        config = yaml.safe_load(f.read())
+
+    headers = {"User-Agent": "usaschooldata-elt"}
+    failed = []
+    for ds in dataset or config:
+        if ds == "tiger":
+            urls = []
+            for index_url in config["tiger"]["index_urls"]:
+                with urlopen(Request(index_url, headers=headers)) as response:
+                    html = response.read().decode("utf-8", errors="ignore")
+                names = sorted(set(re.findall(r'href="(tl_\w+\.zip)"', html)))
+                urls += [index_url + name for name in names]
+        else:
+            urls = [
+                url
+                for yr, year_config in config[ds].items()
+                if not school_year or yr in school_year
+                for url in [
+                    year_config.get("url"),
+                    *year_config.get("urls", []),
+                    year_config.get("layout_url"),
+                ]
+                if url
+            ]
+
+        dest_dir = Path(DIRECTORY) / "raw" / {"geocode": "edge"}.get(ds, ds)
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        for url in urls:
+            dest = dest_dir / url_filename(url)
+            if dest.exists():
+                continue
+            logger.info(f"Downloading {url}")
+            partial = dest.with_name(dest.name + ".part")
+            try:
+                with (
+                    urlopen(Request(url, headers=headers)) as response,
+                    open(partial, "wb") as f,
+                ):
+                    shutil.copyfileobj(response, f)
+                partial.rename(dest)
+            except OSError as e:
+                logger.error(f"Failed to download {url}: {e}")
+                partial.unlink(missing_ok=True)
+                failed.append(url)
+
+    if failed:
+        raise click.ClickException(f"{len(failed)} downloads failed: {failed}")
+
+
 @cli.command(name="directory")
 @click.option(
     "-y",
     "--school-year",
     type=str,
     multiple=True,
-    default=MEMBERSHIP_ALL_YEARS,
     required=False,
 )
 def directory(school_year: list[str]):
@@ -45,27 +107,17 @@ def directory(school_year: list[str]):
     with open(str(SCHEMAS_DIR / "config.yml")) as f:
         config = yaml.safe_load(f.read())
 
-    for yr in school_year:
+    for yr in school_year or config["directory"]:
         logger.info(f"processing {yr}")
         year_config = config["directory"][yr]
         table_name = year_config["table_name"]
-        zip_name = year_config["zip_name"]
 
         assert DIRECTORY is not None and os.path.exists(DIRECTORY), (
             f"Directory {DIRECTORY} does not exist"
         )
-        source_data_directory = Path(DIRECTORY) / "raw" / "directory"
+        source = source_relation("directory", yr, config, ", sample_size=-1")
 
-        zip_path = source_data_directory / zip_name
-        logger.info(f"Processing zip file: {zip_path}")
-        csvs = get_all_csvs_in_zip(zip_path)
-        file_path = csvs[0]
-        clean_csv_to_utf8(file_path)
-        logger.info(f"Found CSV: {file_path}")
-
-        data_prep_sql = template.render(
-            file_path=file_path, school_year=yr, mapping=year_config["mapping"]
-        )
+        data_prep_sql = template.render(source=source, mapping=year_config["mapping"])
         sql = f"CREATE OR REPLACE TABLE {table_name} AS\n{data_prep_sql}"
         conn.execute(sql)
 
@@ -73,7 +125,7 @@ def directory(school_year: list[str]):
         COPY (
             SELECT
                 *,
-                substr(ncessch, 1, 8) as leaid,
+                substr(ncessch, 1, 7) as leaid,
                 substr(ncessch, 1, 2) as state_leaid,
             FROM {table_name}
             ORDER BY ncessch
@@ -99,14 +151,14 @@ def directory(school_year: list[str]):
                 g.county_code,
                 g.county_name,
                 g.school_year AS geocode_school_year,
-            FROM '{DIRECTORY}/directory/*.parquet' d
+            FROM read_parquet('{DIRECTORY}/directory/*.parquet', union_by_name = true) d
             LEFT JOIN '{DIRECTORY}/geocode/*.parquet' g USING (ncessch)
             QUALIFY ROW_NUMBER() OVER (
                 PARTITION BY d.ncessch, d.school_year
                 ORDER BY abs(left(d.school_year, 4)::INT - left(g.school_year, 4)::INT), g.school_year DESC
             ) = 1
         )
-        ORDER BY school_year DESC, ncessch
+        ORDER BY school_year_no = 1 DESC, school_year DESC, ncessch
     ) TO '{DIRECTORY}/directory.parquet'
     """
     conn.execute(combine_sql)
@@ -118,7 +170,6 @@ def directory(school_year: list[str]):
     "--school-year",
     type=str,
     multiple=True,
-    default=GEOCODE_ALL_YEARS,
     required=False,
 )
 def geocode(school_year: list[str]):
@@ -130,10 +181,10 @@ def geocode(school_year: list[str]):
 
     os.makedirs(f"{DIRECTORY}/geocode", exist_ok=True)
 
-    for yr in school_year:
+    for yr in school_year or config["geocode"]:
         logger.info(f"processing {yr}")
         year_config = config["geocode"][yr]
-        zip_path = Path(DIRECTORY) / "raw" / "edge" / year_config["zip_name"]
+        zip_path = Path(DIRECTORY) / "raw" / "edge" / url_filename(year_config["url"])
         dest_dir = Path("/tmp") / zip_path.stem
         recursive_unzip(zip_path, dest_dir=dest_dir)
         dbf_path = next(dest_dir.glob("**/*.dbf"))
@@ -291,7 +342,6 @@ def districts():
     "--school-year",
     type=str,
     multiple=True,
-    default=MEMBERSHIP_ALL_YEARS,
     required=False,
 )
 def membership(school_year: list[str]):
@@ -303,26 +353,23 @@ def membership(school_year: list[str]):
     with open(str(SCHEMAS_DIR / "config.yml")) as f:
         config = yaml.safe_load(f.read())
 
-    for yr in school_year:
+    for yr in school_year or config["membership"]:
         logger.info(f"processing {yr}")
         year_config = config["membership"][yr]
         table_name = year_config["table_name"]
-        zip_name = year_config["zip_name"]
 
         assert DIRECTORY is not None and os.path.exists(DIRECTORY), (
             f"Directory {DIRECTORY} does not exist"
         )
-        source_data_directory = Path(DIRECTORY) / "raw" / "membership"
-
-        zip_path = source_data_directory / zip_name
-        logger.info(f"Processing zip file: {zip_path}")
-        csvs = get_all_csvs_in_zip(zip_path)
-        file_path = csvs[0]
-        clean_csv_to_utf8(file_path)
-        logger.info(f"Found CSV: {file_path}")
+        source = source_relation("membership", yr, config)
 
         data_prep_sql = template.render(
-            file_path=file_path, school_year=yr, mapping=year_config["mapping"]
+            source=source,
+            mapping=year_config["mapping"],
+            asian_includes_pacific_islander=year_config.get(
+                "asian_includes_pacific_islander", False
+            ),
+            totals_only=year_config.get("totals_only", False),
         )
         sql = f"CREATE OR REPLACE TABLE {table_name} AS\n{data_prep_sql}"
         conn.execute(sql)
@@ -332,7 +379,7 @@ def membership(school_year: list[str]):
             SELECT
                 * EXCLUDE(total_indicator, dms_flag),
                 -- Example `020000100206` is state=02 alaska, district_id=00001, full leaid is `0200001`
-                substr(ncessch, 1, 8) as leaid,
+                substr(ncessch, 1, 7) as leaid,
                 substr(ncessch, 1, 2) as state_leaid,
             FROM {table_name}
             -- It's really hard for users to know that the data contains both aggregates
@@ -352,6 +399,44 @@ def membership(school_year: list[str]):
         );
         """
         conn.execute(write_hive_partition_sql)
+
+
+@cli.command(name="frl")
+@click.option("-y", "--school-year", type=str, multiple=True, required=False)
+def frl(school_year: list[str]):
+    conn = duckdb.connect(":memory:")
+
+    env = Environment(loader=FileSystemLoader(SQL_DIR), undefined=StrictUndefined)
+    template = env.get_template("frl.sql")
+
+    with open(str(SCHEMAS_DIR / "config.yml")) as f:
+        config = yaml.safe_load(f.read())
+
+    os.makedirs(f"{DIRECTORY}/frl", exist_ok=True)
+
+    for yr in school_year or config["frl"]:
+        logger.info(f"processing {yr}")
+        year_config = config["frl"][yr]
+        source = source_relation("frl", yr, config, ", sample_size=-1")
+        data_prep_sql = template.render(source=source, mapping=year_config["mapping"])
+        conn.execute(f"""
+        COPY ({data_prep_sql}) TO '{DIRECTORY}/frl/{year_config["table_name"]}.parquet' (
+            FORMAT parquet,
+            COMPRESSION snappy
+        );
+        """)
+
+    conn.execute(f"""
+    COPY (
+        SELECT
+            *,
+            substr(ncessch, 1, 7) AS leaid,
+            substr(ncessch, 1, 2) AS state_leaid,
+        FROM read_parquet('{DIRECTORY}/frl/*.parquet', union_by_name = true)
+        WHERE school_year IS NOT NULL
+        ORDER BY ncessch, school_year
+    ) TO '{DIRECTORY}/frl.parquet' (FORMAT parquet, COMPRESSION snappy);
+    """)
 
 
 @cli.command(name="catalog")
@@ -390,6 +475,10 @@ def catalog():
         f"{DATA_URL}/{f.relative_to(DIRECTORY)}"
         for f in sorted(Path(DIRECTORY).glob("geocode/*.parquet"))
     ]
+    conn.execute(f"""
+    CREATE VIEW frl AS
+    SELECT * FROM read_parquet('{DATA_URL}/frl.parquet')
+    """)
     conn.execute(f"""
     CREATE VIEW geocode AS
     SELECT * FROM read_parquet({geocode_urls})

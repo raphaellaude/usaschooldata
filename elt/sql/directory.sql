@@ -14,9 +14,20 @@ SELECT
         WHEN 'Not Applicable' THEN 'Not applicable'
         ELSE "{{ col }}"
     END AS {{ alias }},
+    {% elif alias in ('sy_status', 'sy_status_updated', 'sch_type') %}
+    TRY_CAST("{{ col }}" AS BIGINT) AS {{ alias }},
+    {% elif alias == 'charter' %}
+    CASE "{{ col }}"
+        WHEN 'Y' THEN 'Yes'
+        WHEN '1' THEN 'Yes'
+        WHEN 'N' THEN 'No'
+        WHEN '2' THEN 'No'
+        WHEN 'M' THEN 'Not reported'
+        ELSE "{{ col }}"
+    END AS {{ alias }},
     {% else %}
     "{{ col }}" AS {{ alias }},
     {% endif %}
     {% endfor %}
 FROM
-    read_csv('{{ file_path }}', sample_size=-1);
+    {{ source }};

@@ -1,7 +1,7 @@
 membership:
   sy2425:
     table_name: ccd_sch_052_2425
-    zip_name: ccd_sch_052_2425_l_1a_073025.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_2425_l_1a_073025.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -14,7 +14,7 @@ membership:
       DMS_FLAG: dms_flag
   sy2324:
     table_name: ccd_sch_052_2324
-    zip_name: ccd_sch_052_2324_l_1a_073124.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_2324_l_1a_073124.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -27,7 +27,7 @@ membership:
       DMS_FLAG: dms_flag
   sy2223:
     table_name: ccd_sch_052_2223
-    zip_name: ccd_sch_052_2223_l_1a_083023.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_2223_l_1a_083023.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -40,7 +40,7 @@ membership:
       DMS_FLAG: dms_flag
   sy2122:
     table_name: ccd_sch_052_2122
-    zip_name: ccd_SCH_052_2122_l_1a_071722.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_SCH_052_2122_l_1a_071722.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -53,7 +53,7 @@ membership:
       DMS_FLAG: dms_flag
   sy2021:
     table_name: ccd_sch_052_2021
-    zip_name: ccd_sch_052_2021_l_1a_080621.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_2021_l_1a_080621.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -66,7 +66,7 @@ membership:
       DMS_FLAG: dms_flag
   sy1920:
     table_name: ccd_sch_052_1920
-    zip_name: ccd_SCH_052_1920_l_1a_082120.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_SCH_052_1920_l_1a_082120.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -79,7 +79,7 @@ membership:
       DMS_FLAG: dms_flag
   sy1819:
     table_name: ccd_sch_052_1819
-    zip_name: ccd_sch_052_1819_l_1a_091019.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_1819_l_1a_091019.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -92,7 +92,7 @@ membership:
       DMS_FLAG: dms_flag
   sy1718:
     table_name: ccd_sch_052_1718
-    zip_name: ccd_sch_052_1718_l_1a_083118.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_1718_l_1a_083118.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -105,7 +105,7 @@ membership:
       DMS_FLAG: dms_flag
   sy1617:
     table_name: ccd_sch_052_1617
-    zip_name: ccd_sch_052_1617_l_2a_11212017_CSV.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_1617_l_2a_11212017_CSV.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -118,22 +118,140 @@ membership:
       DMS_FLAG: dms_flag
   sy1516:
     table_name: ccd_sch_052_1516
-    zip_name: ccd_sch_052_1516_w_2a_011717_csv.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_1516_w_2a_011717_csv.zip
     mapping:
       SURVYEAR: school_year
       STABR: state_code
       NCESSCH: ncessch
   sy1415:
     table_name: ccd_sch_052_1415
-    zip_name: ccd_sch_052_1415_w_0216161a_txt.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_052_1415_w_0216161a_txt.zip
     mapping:
       SURVYEAR: school_year
       STABR: state_code
       NCESSCH: ncessch
+  sy1314:
+    table_name: ccd_sch_universe_1314
+    mapping: &universe_membership
+      SCHOOL_YEAR: school_year
+      LSTATE: state_code
+      NCESSCH: ncessch
+  sy1213:
+    table_name: ccd_sch_universe_1213
+    mapping: *universe_membership
+  sy1112:
+    table_name: ccd_sch_universe_1112
+    mapping: *universe_membership
+  sy1011:
+    table_name: ccd_sch_universe_1011
+    mapping: *universe_membership
+  sy0910:
+    table_name: ccd_sch_universe_0910
+    mapping: *universe_membership
+  sy0809:
+    table_name: ccd_sch_universe_0809
+    mapping: *universe_membership
+  sy0708:
+    table_name: ccd_sch_universe_0708
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy0607:
+    table_name: ccd_sch_universe_0607
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy0506:
+    table_name: ccd_sch_universe_0506
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy0405:
+    table_name: ccd_sch_universe_0405
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy0304:
+    table_name: ccd_sch_universe_0304
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy0203:
+    table_name: ccd_sch_universe_0203
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy0102:
+    table_name: ccd_sch_universe_0102
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy0001:
+    table_name: ccd_sch_universe_0001
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy9900:
+    table_name: ccd_sch_universe_9900
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy9899:
+    table_name: ccd_sch_universe_9899
+    asian_includes_pacific_islander: true
+    mapping: *universe_membership
+  sy9798:
+    table_name: ccd_sch_universe_9798
+    totals_only: true
+    mapping: &psu_membership
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSCH: ncessch
+  sy9697:
+    table_name: ccd_sch_universe_9697
+    totals_only: true
+    mapping: *psu_membership
+  sy9596:
+    table_name: ccd_sch_universe_9596
+    totals_only: true
+    mapping:
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSHC: ncessch
+  sy9495:
+    table_name: ccd_sch_universe_9495
+    totals_only: true
+    mapping:
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSHC: ncessch
+  sy9394:
+    table_name: ccd_sch_universe_9394
+    totals_only: true
+    mapping: *psu_membership
+  sy9293:
+    table_name: ccd_sch_universe_9293
+    totals_only: true
+    mapping: *psu_membership
+  sy9192:
+    table_name: ccd_sch_universe_9192
+    totals_only: true
+    mapping: *psu_membership
+  sy9091:
+    table_name: ccd_sch_universe_9091
+    totals_only: true
+    mapping: *psu_membership
+  sy8990:
+    table_name: ccd_sch_universe_8990
+    totals_only: true
+    mapping: *psu_membership
+  sy8889:
+    table_name: ccd_sch_universe_8889
+    totals_only: true
+    mapping: *psu_membership
+  sy8788:
+    table_name: ccd_sch_universe_8788
+    totals_only: true
+    mapping: *psu_membership
+  sy8687:
+    table_name: ccd_sch_universe_8687
+    totals_only: true
+    mapping: *psu_membership
 directory:
   sy2425:
     table_name: ccd_sch_0292425
-    zip_name: ccd_sch_029_2425_w_1a_073025.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_2425_w_1a_073025.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -168,7 +286,7 @@ directory:
       # NOGRADES: grade_none
   sy2324:
     table_name: ccd_sch_0292324
-    zip_name: ccd_sch_029_2324_w_1a_073124.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_2324_w_1a_073124.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -203,7 +321,7 @@ directory:
       # NOGRADES: grade_none
   sy2223:
     table_name: ccd_sch_0292223
-    zip_name: ccd_sch_029_2223_w_1a_083023.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_2223_w_1a_083023.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -238,7 +356,7 @@ directory:
       # NOGRADES: grade_none
   sy2122:
     table_name: ccd_sch_0292122
-    zip_name: ccd_sch_029_2122_w_1a_071722.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_2122_w_1a_071722.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -273,7 +391,7 @@ directory:
       # NOGRADES: grade_none
   sy2021:
     table_name: ccd_sch_0292021
-    zip_name: ccd_sch_029_2021_w_1a_080621.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_2021_w_1a_080621.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -308,7 +426,7 @@ directory:
       # NOGRADES: grade_none
   sy1920:
     table_name: ccd_sch_0291920
-    zip_name: ccd_sch_029_1920_w_1a_082120.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_1920_w_1a_082120.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -343,7 +461,7 @@ directory:
       # NOGRADES: grade_none
   sy1819:
     table_name: ccd_sch_0291819
-    zip_name: ccd_sch_029_1819_w_1a_091019.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_1819_w_1a_091019.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -378,7 +496,7 @@ directory:
       # NOGRADES: grade_none
   sy1718:
     table_name: ccd_sch_0291718
-    zip_name: ccd_sch_029_1718_w_1a_083118.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_1718_w_1a_083118.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -413,7 +531,7 @@ directory:
       # NOGRADES: grade_none
   sy1617:
     table_name: ccd_sch_0291617
-    zip_name: ccd_sch_029_1617_w_1a_11212017_csv.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_1617_w_1a_11212017_csv.zip
     mapping:
       SCHOOL_YEAR: school_year
       ST: state_code
@@ -448,7 +566,7 @@ directory:
       # NOGRADES: grade_none
   sy1516:
     table_name: ccd_sch_0291516
-    zip_name: ccd_sch_029_1516_w_2a_011717_csv.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_1516_w_2a_011717_csv.zip
     mapping:
       SURVYEAR: school_year
       STABR: state_code
@@ -483,7 +601,7 @@ directory:
       # no nogrades column
   sy1415:
     table_name: ccd_sch_0291415
-    zip_name: ccd_sch_029_1415_w_0216601a_txt.zip
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_029_1415_w_0216601a_txt.zip
     mapping:
       SURVYEAR: school_year
       STABR: state_code
@@ -516,9 +634,126 @@ directory:
       UGOFFERED: grade_ug
       AEOFFERED: grade_ae
       # no nogrades column
+  sy1314:
+    table_name: ccd_sch_universe_1314
+    mapping: &universe_directory
+      SCHOOL_YEAR: school_year
+      LSTATE: state_code
+      NCESSCH: ncessch
+      SCHNAM: sch_name
+      STATUS: sy_status
+      TYPE: sch_type
+      CHARTR: charter
+      LEVEL: sch_level
+  sy1213:
+    table_name: ccd_sch_universe_1213
+    mapping: *universe_directory
+  sy1112:
+    table_name: ccd_sch_universe_1112
+    mapping: *universe_directory
+  sy1011:
+    table_name: ccd_sch_universe_1011
+    mapping: *universe_directory
+  sy0910:
+    table_name: ccd_sch_universe_0910
+    mapping: *universe_directory
+  sy0809:
+    table_name: ccd_sch_universe_0809
+    mapping: *universe_directory
+  sy0708:
+    table_name: ccd_sch_universe_0708
+    mapping: *universe_directory
+  sy0607:
+    table_name: ccd_sch_universe_0607
+    mapping: *universe_directory
+  sy0506:
+    table_name: ccd_sch_universe_0506
+    mapping: *universe_directory
+  sy0405:
+    table_name: ccd_sch_universe_0405
+    mapping: *universe_directory
+  sy0304:
+    table_name: ccd_sch_universe_0304
+    mapping: *universe_directory
+  sy0203:
+    table_name: ccd_sch_universe_0203
+    mapping: *universe_directory
+  sy0102:
+    table_name: ccd_sch_universe_0102
+    mapping: *universe_directory
+  sy0001:
+    table_name: ccd_sch_universe_0001
+    mapping: *universe_directory
+  sy9900:
+    table_name: ccd_sch_universe_9900
+    mapping: &universe_directory_no_level
+      SCHOOL_YEAR: school_year
+      LSTATE: state_code
+      NCESSCH: ncessch
+      SCHNAM: sch_name
+      STATUS: sy_status
+      TYPE: sch_type
+      CHARTR: charter
+  sy9899:
+    table_name: ccd_sch_universe_9899
+    mapping: *universe_directory_no_level
+  sy9798:
+    table_name: ccd_sch_universe_9798
+    mapping: &psu_directory
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSCH: ncessch
+      SCHNAM: sch_name
+      STATUS: sy_status
+      TYPE: sch_type
+  sy9697:
+    table_name: ccd_sch_universe_9697
+    mapping: *psu_directory
+  sy9596:
+    table_name: ccd_sch_universe_9596
+    mapping:
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSHC: ncessch
+      SCHNAM: sch_name
+      STATUS: sy_status
+      TYPE: sch_type
+  sy9495:
+    table_name: ccd_sch_universe_9495
+    mapping:
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSHC: ncessch
+      SCHNAM: sch_name
+      STATUS: sy_status
+      TYPE: sch_type
+  sy9394:
+    table_name: ccd_sch_universe_9394
+    mapping: *psu_directory
+  sy9293:
+    table_name: ccd_sch_universe_9293
+    mapping: *psu_directory
+  sy9192:
+    table_name: ccd_sch_universe_9192
+    mapping: *psu_directory
+  sy9091:
+    table_name: ccd_sch_universe_9091
+    mapping: *psu_directory
+  sy8990:
+    table_name: ccd_sch_universe_8990
+    mapping: *psu_directory
+  sy8889:
+    table_name: ccd_sch_universe_8889
+    mapping: *psu_directory
+  sy8788:
+    table_name: ccd_sch_universe_8788
+    mapping: *psu_directory
+  sy8687:
+    table_name: ccd_sch_universe_8687
+    mapping: *psu_directory
 geocode:
   sy2425:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_2425.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_2425.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -526,7 +761,7 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy2324:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_2324.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_2324.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -534,7 +769,7 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy2223:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_2223.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_2223.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -542,7 +777,7 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy2122:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_2122.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_2122.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -550,7 +785,7 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy2021:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_2021.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_2021.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -558,7 +793,7 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy1920:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_1920.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_1920.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -566,7 +801,7 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy1819:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_1819.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_1819.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -574,7 +809,7 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy1718:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_1718.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_1718.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -582,7 +817,7 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy1617:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_1617.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_1617.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
@@ -590,10 +825,343 @@ geocode:
       CNTY: county_code
       NMCNTY: county_name
   sy1516:
-    zip_name: EDGE_GEOCODE_PUBLICSCH_1516.zip
+    url: https://nces.ed.gov/programs/edge/data/EDGE_GEOCODE_PUBLICSCH_1516.zip
     mapping:
       NCESSCH: ncessch
       LAT1516: latitude
       LON1516: longitude
       CNTY15: county_code
       NMCNTY15: county_name
+frl:
+  sy2425:
+    table_name: ccd_sch_033_2425
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_2425_l_2a_073025.zip
+    mapping: &frl_long
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSCH: ncessch
+      DATA_GROUP: data_group
+      LUNCH_PROGRAM: lunch_program
+      STUDENT_COUNT: student_count
+  sy2324:
+    table_name: ccd_sch_033_2324
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_2324_l_1a_073124.zip
+    mapping: *frl_long
+  sy2223:
+    table_name: ccd_sch_033_2223
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_2223_l_1a_083023.zip
+    mapping: *frl_long
+  sy2122:
+    table_name: ccd_sch_033_2122
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_2122_l_1a_071722.zip
+    mapping: *frl_long
+  sy2021:
+    table_name: ccd_sch_033_2021
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_2021_l_1a_080621.zip
+    mapping: *frl_long
+  sy1920:
+    table_name: ccd_sch_033_1920
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_1920_l_1a_082120.zip
+    mapping: *frl_long
+  sy1819:
+    table_name: ccd_sch_033_1819
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_1819_l_1a_091019.zip
+    mapping: *frl_long
+  sy1718:
+    table_name: ccd_sch_033_1718
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_1718_l_1a_083118.zip
+    mapping: *frl_long
+  sy1617:
+    table_name: ccd_sch_033_1617
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_1617_l_2a_11212017.zip
+    mapping: *frl_long
+  sy1516:
+    table_name: ccd_sch_033_1516
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_1516_w_2a_011717_csv.zip
+    mapping: &frl_wide
+      SURVYEAR: school_year
+      STABR: state_code
+      NCESSCH: ncessch
+      FRELCH: free_lunch
+      REDLCH: reduced_price_lunch
+      TOTFRL: free_and_reduced_lunch
+  sy1415:
+    table_name: ccd_sch_033_1415
+    url: https://nces.ed.gov/ccd/data/zip/ccd_sch_033_1415_w_0216161a_txt.zip
+    mapping: *frl_wide
+  sy1314:
+    table_name: ccd_sch_universe_1314
+    mapping: &universe_frl
+      SCHOOL_YEAR: school_year
+      LSTATE: state_code
+      NCESSCH: ncessch
+      FRELCH: free_lunch
+      REDLCH: reduced_price_lunch
+      TOTFRL: free_and_reduced_lunch
+  sy1213:
+    table_name: ccd_sch_universe_1213
+    mapping: *universe_frl
+  sy1112:
+    table_name: ccd_sch_universe_1112
+    mapping: *universe_frl
+  sy1011:
+    table_name: ccd_sch_universe_1011
+    mapping: *universe_frl
+  sy0910:
+    table_name: ccd_sch_universe_0910
+    mapping: *universe_frl
+  sy0809:
+    table_name: ccd_sch_universe_0809
+    mapping: *universe_frl
+  sy0708:
+    table_name: ccd_sch_universe_0708
+    mapping: *universe_frl
+  sy0607:
+    table_name: ccd_sch_universe_0607
+    mapping: *universe_frl
+  sy0506:
+    table_name: ccd_sch_universe_0506
+    mapping: *universe_frl
+  sy0405:
+    table_name: ccd_sch_universe_0405
+    mapping: *universe_frl
+  sy0304:
+    table_name: ccd_sch_universe_0304
+    mapping: *universe_frl
+  sy0203:
+    table_name: ccd_sch_universe_0203
+    mapping: *universe_frl
+  sy0102:
+    table_name: ccd_sch_universe_0102
+    mapping: *universe_frl
+  sy0001:
+    table_name: ccd_sch_universe_0001
+    mapping: *universe_frl
+  sy9900:
+    table_name: ccd_sch_universe_9900
+    mapping: *universe_frl
+  sy9899:
+    table_name: ccd_sch_universe_9899
+    mapping: *universe_frl
+  sy9798:
+    table_name: ccd_sch_universe_9798
+    mapping: &psu_frl
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSCH: ncessch
+      FLE: free_lunch
+  sy9697:
+    table_name: ccd_sch_universe_9697
+    mapping: *psu_frl
+  sy9596:
+    table_name: ccd_sch_universe_9596
+    mapping:
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSHC: ncessch
+      FLE: free_lunch
+  sy9495:
+    table_name: ccd_sch_universe_9495
+    mapping:
+      SCHOOL_YEAR: school_year
+      ST: state_code
+      NCESSHC: ncessch
+      FLE: free_lunch
+  sy9394:
+    table_name: ccd_sch_universe_9394
+    mapping: *psu_frl
+  sy9293:
+    table_name: ccd_sch_universe_9293
+    mapping: *psu_frl
+  sy9192:
+    table_name: ccd_sch_universe_9192
+    mapping: *psu_frl
+  sy9091:
+    table_name: ccd_sch_universe_9091
+    mapping: *psu_frl
+  sy8990:
+    table_name: ccd_sch_universe_8990
+    mapping: *psu_frl
+  sy8889:
+    table_name: ccd_sch_universe_8889
+    mapping: *psu_frl
+  sy8788:
+    table_name: ccd_sch_universe_8788
+    mapping: *psu_frl
+universe:
+  sy1314:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc132a_txt.zip
+  sy1213:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc122a_txt.zip
+  sy1112:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc111a_supp_txt.zip
+  sy1011:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc102a_txt.zip
+  sy0910:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc092a_txt.zip
+    suffix: "09"
+  sy0809:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc081b_txt.zip
+    suffix: "08"
+  sy0708:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc071b_txt.zip
+    suffix: "07"
+  sy0607:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc061cai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc061ckn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc061cow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu061clay.txt
+    suffix: "06"
+  sy0506:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc051aai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc051akn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc051aow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu051alay.txt
+    suffix: "05"
+  sy0405:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc041bai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc041bkn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc041bow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu041blay.txt
+    suffix: "04"
+  sy0304:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc031aai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc031akn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc031aow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu031alay.txt
+    suffix: "03"
+  sy0203:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc021aai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc021akn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc021aow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu021alay.txt
+    suffix: "02"
+  sy0102:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc011aai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc011akn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc011aow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu01lay.txt
+    suffix: "01"
+  sy0001:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc001aai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc001akn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc001aow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu00lay.txt
+    suffix: "00"
+  sy9900:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc991bai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc991bkn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc991bow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu99lay.txt
+    suffix: "99"
+  sy9899:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/sc981cai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc981ckn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/sc981cow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu98lay.txt
+    suffix: "98"
+  sy9798:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu97ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu97kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu97ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu97lay.txt
+    suffix: "97"
+  sy9697:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu96ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu96kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu96ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu96lay.txt
+    suffix: "96"
+  sy9596:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu95ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu95kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu95ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu95lay.txt
+    suffix: "95"
+  sy9495:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu94ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu94kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu94ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu94lay.txt
+    suffix: "94"
+  sy9394:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu93ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu93kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu93ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu93lay.txt
+    suffix: "93"
+  sy9293:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu92ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu92kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu92ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu92lay.txt
+    suffix: "92"
+  sy9192:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu91ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu91kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu91ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu91lay.txt
+    suffix: "91"
+  sy9091:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu90ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu90kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu90ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu90lay.txt
+    suffix: "90"
+  sy8990:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu89ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu89kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu89ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu89lay.txt
+    suffix: "89"
+  sy8889:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu88ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu88kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu88ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu88lay.txt
+    suffix: "88"
+  sy8788:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu87ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu87kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu87ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu87lay.txt
+    suffix: "87"
+  sy8687:
+    urls:
+      - https://nces.ed.gov/ccd/data/zip/psu86ai_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu86kn_dat.zip
+      - https://nces.ed.gov/ccd/data/zip/psu86ow_dat.zip
+    layout_url: https://nces.ed.gov/ccd/data/txt/psu86lay.txt
+    suffix: "86"
+tiger:
+  index_urls:
+    - https://www2.census.gov/geo/tiger/TIGER2025/UNSD/
+    - https://www2.census.gov/geo/tiger/TIGER2025/ELSD/
+    - https://www2.census.gov/geo/tiger/TIGER2025/SCSD/
