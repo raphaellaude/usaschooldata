@@ -139,6 +139,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -170,6 +174,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -201,6 +209,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -232,6 +244,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -263,6 +279,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -294,6 +314,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -325,6 +349,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -356,6 +384,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -387,6 +419,10 @@ directory:
       ST: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -418,6 +454,10 @@ directory:
       STABR: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -449,6 +489,10 @@ directory:
       STABR: state_code
       NCESSCH: ncessch
       SCH_NAME: sch_name
+      LEA_NAME: lea_name
+      LSTREET1: street_address
+      LCITY: city
+      LZIP: zip_code
       SY_STATUS: sy_status
       UPDATED_STATUS: sy_status_updated
       SCH_TYPE: sch_type
@@ -479,57 +523,77 @@ geocode:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy2324:
     zip_name: EDGE_GEOCODE_PUBLICSCH_2324.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy2223:
     zip_name: EDGE_GEOCODE_PUBLICSCH_2223.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy2122:
     zip_name: EDGE_GEOCODE_PUBLICSCH_2122.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy2021:
     zip_name: EDGE_GEOCODE_PUBLICSCH_2021.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy1920:
     zip_name: EDGE_GEOCODE_PUBLICSCH_1920.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy1819:
     zip_name: EDGE_GEOCODE_PUBLICSCH_1819.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy1718:
     zip_name: EDGE_GEOCODE_PUBLICSCH_1718.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy1617:
     zip_name: EDGE_GEOCODE_PUBLICSCH_1617.zip
     mapping:
       NCESSCH: ncessch
       LAT: latitude
       LON: longitude
+      CNTY: county_code
+      NMCNTY: county_name
   sy1516:
     zip_name: EDGE_GEOCODE_PUBLICSCH_1516.zip
     mapping:
       NCESSCH: ncessch
       LAT1516: latitude
       LON1516: longitude
+      CNTY15: county_code
+      NMCNTY15: county_name

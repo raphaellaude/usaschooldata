@@ -31,6 +31,11 @@ export interface SchoolDirectoryInfo {
   charter: string;
   state_code: string;
   state_leaid: string;
+  lea_name?: string | null;
+  street_address?: string | null;
+  city?: string | null;
+  zip_code?: string | null;
+  county_name?: string | null;
   latitude: number | null;
   longitude: number | null;
   bounds: [number, number, number, number] | null;
@@ -127,6 +132,11 @@ export function useSchoolDirectory(ncessch: string | undefined, schoolYear: stri
           charter: duckDBService.getScalarValue(table, 0, 'charter'),
           state_code: duckDBService.getScalarValue(table, 0, 'state_code'),
           state_leaid: duckDBService.getScalarValue(table, 0, 'state_leaid'),
+          lea_name: duckDBService.getScalarValue(table, 0, 'lea_name'),
+          street_address: duckDBService.getScalarValue(table, 0, 'street_address'),
+          city: duckDBService.getScalarValue(table, 0, 'city'),
+          zip_code: duckDBService.getScalarValue(table, 0, 'zip_code'),
+          county_name: duckDBService.getScalarValue(table, 0, 'county_name'),
           latitude: duckDBService.getScalarValue(table, 0, 'latitude'),
           longitude: duckDBService.getScalarValue(table, 0, 'longitude'),
           bounds: bounds.every(value => value != null) ? bounds : null,
