@@ -89,15 +89,20 @@ export class YearNotAvailableError extends Error {
 
 export class DataService {
   private availableYears: Promise<string[]> | null = null;
+  private historyYears = new Map<string, Set<string>>();
+  private historyQueue: Promise<unknown> = Promise.resolve();
 
-  private async assertYearAvailable(schoolYear: string): Promise<void> {
+  getSchoolYears(): Promise<string[]> {
     this.availableYears ??= duckDBService
       .query('SELECT school_year FROM lake.school_years ORDER BY school_year DESC')
       .then(table => duckDBService.tableToArray(table).map(row => row.school_year));
+    return this.availableYears;
+  }
 
+  private async assertYearAvailable(schoolYear: string): Promise<void> {
     let years: string[];
     try {
-      years = await this.availableYears;
+      years = await this.getSchoolYears();
     } catch {
       this.availableYears = null;
       return;
@@ -281,28 +286,29 @@ export class DataService {
     }
   }
 
-  /**
-   * Creates a reusable in-memory table for school or district membership data across all
-   * available years. A school's NCESSCH starts with its district's LEAID, so a prefix match on
-   * ncessch selects either one school or every school in a district.
-   */
-  async createMembershipHistoricalTable(ncesCode: string): Promise<void> {
-    const stateLeaid = ncesCode.substring(0, 2);
+  loadMembershipHistory(ncesCode: string, years: string[]): Promise<boolean> {
+    const load = this.historyQueue.then(async () => {
+      const loaded = this.historyYears.get(ncesCode) ?? new Set<string>();
+      const missing = years.filter(y => !loaded.has(y));
+      if (missing.length === 0) return false;
 
-    try {
-      // Create a named table that can be reused
-      const createTableQuery = `
-        CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS
+      const select = `
         SELECT * FROM lake.membership
-        WHERE state_leaid = '${stateLeaid}' AND starts_with(ncessch, '${ncesCode}')
-        ORDER BY school_year DESC
+        WHERE state_leaid = '${ncesCode.substring(0, 2)}'
+          AND starts_with(ncessch, '${ncesCode}')
+          AND school_year IN (${missing.map(y => `'${y}'`).join(', ')})
       `;
-
-      await duckDBService.query(createTableQuery);
-    } catch (error) {
-      console.error(`Failed to create historical membership table for ${ncesCode}:`, error);
-      throw error;
-    }
+      await duckDBService.query(
+        this.historyYears.has(ncesCode)
+          ? `INSERT INTO membership_${ncesCode}_historical ${select}`
+          : `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS ${select}`
+      );
+      missing.forEach(y => loaded.add(y));
+      this.historyYears.set(ncesCode, loaded);
+      return true;
+    });
+    this.historyQueue = load.catch(() => false);
+    return load;
   }
 
   /**
@@ -313,9 +319,6 @@ export class DataService {
     ncesCode: string
   ): Promise<{school_year: string; total_enrollment: number}[]> {
     try {
-      // Ensure the historical table exists
-      await this.createMembershipHistoricalTable(ncesCode);
-
       // Query total enrollment by year
       const query = `
         SELECT
@@ -359,9 +362,6 @@ export class DataService {
     }[]
   > {
     try {
-      // Ensure the historical table exists
-      await this.createMembershipHistoricalTable(ncesCode);
-
       // Query enrollment by year and race/ethnicity using CASE WHEN
       // This ensures we get a value for every race/ethnicity category in every year
       const query = `
@@ -421,9 +421,6 @@ export class DataService {
     ncesCode: string
   ): Promise<{school_year: string; male: number; female: number}[]> {
     try {
-      // Ensure the historical table exists
-      await this.createMembershipHistoricalTable(ncesCode);
-
       // Query enrollment by year and sex using CASE WHEN
       // This ensures we get a value for both Male and Female in every year
       const query = `

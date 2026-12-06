@@ -18,6 +18,9 @@ export interface HistoricalEnrollmentData {
   }[];
   bySex: {school_year: string; male: number; female: number}[];
   frlByYear: FrlYear[];
+  schoolYears: string[];
+  yearRange: [string, string] | null;
+  setYearRange: (range: [string, string]) => void;
   isLoading: boolean;
   error: string | null;
   isTableReady: boolean;
@@ -32,7 +35,8 @@ export interface HistoricalEnrollmentData {
  */
 export function useHistoricalEnrollment(
   ncesCode: string,
-  enabled: boolean = true
+  enabled: boolean = true,
+  selectedYear?: string
 ): HistoricalEnrollmentData {
   const [byYear, setByYear] = useState<{school_year: string; total_enrollment: number}[]>([]);
   const [byRaceEthnicity, setByRaceEthnicity] = useState<
@@ -49,84 +53,100 @@ export function useHistoricalEnrollment(
   >([]);
   const [bySex, setBySex] = useState<{school_year: string; male: number; female: number}[]>([]);
   const [frlByYear, setFrlByYear] = useState<FrlYear[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isTableReady, setIsTableReady] = useState(false);
+  const [schoolYears, setSchoolYears] = useState<string[]>([]);
+  const [yearRange, setYearRange] = useState<[string, string] | null>(null);
+  const [readyFor, setReadyFor] = useState<string | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const {isInitialized, error: dbError} = useDuckDB();
+  const ready = readyFor === ncesCode && isInitialized && !dbError;
 
   useEffect(() => {
-    if (!ncesCode) {
-      setIsLoading(false);
-      return;
-    }
+    if (enabled && ncesCode) setReadyFor(ncesCode);
+  }, [enabled, ncesCode]);
 
-    if (!enabled) {
-      setIsLoading(true); // Keep loading state until enabled
-      return;
-    }
+  useEffect(() => {
+    if (!isInitialized) return;
+    dataService
+      .getSchoolYears()
+      .then(years => setSchoolYears([...years].reverse()))
+      .catch(err => console.error('Failed to load school years:', err));
+  }, [isInitialized]);
 
-    if (!isInitialized) {
-      return; // Wait for DuckDB to be initialized
-    }
+  useEffect(() => {
+    if (schoolYears.length === 0) return;
+    const latest = schoolYears.length - 1;
+    const selected = selectedYear ? schoolYears.indexOf(selectedYear) : -1;
+    setYearRange([
+      schoolYears[Math.max(0, (selected < 0 ? latest : selected) - 9)],
+      schoolYears[latest],
+    ]);
+  }, [schoolYears, selectedYear, ncesCode]);
 
-    if (dbError) {
-      setError(`Database error: ${dbError}`);
-      setIsLoading(false);
-      return;
-    }
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    setFrlByYear([]);
+    dataService
+      .getFrlByYear(ncesCode)
+      .then(data => !cancelled && setFrlByYear(data))
+      .catch(err => console.error('Failed to load lunch program data:', err));
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, ncesCode]);
 
-    loadHistoricalData();
-  }, [ncesCode, enabled, isInitialized, dbError]);
+  useEffect(() => {
+    if (!ready || !yearRange) return;
+    let cancelled = false;
+    const timer = setTimeout(
+      async () => {
+        setError(null);
+        try {
+          await dataService.loadMembershipHistory(
+            ncesCode,
+            schoolYears.filter(y => y >= yearRange[0] && y <= yearRange[1])
+          );
+          const [yearData, raceData, sexData] = await Promise.all([
+            dataService.getHistoricalEnrollmentByYear(ncesCode),
+            dataService.getHistoricalEnrollmentByRaceEthnicity(ncesCode),
+            dataService.getHistoricalEnrollmentBySex(ncesCode),
+          ]);
+          if (cancelled) return;
+          setByYear(yearData);
+          setByRaceEthnicity(raceData);
+          setBySex(sexData);
+          setError(null);
+          setLoadedFor(ncesCode);
+        } catch (err) {
+          if (cancelled) return;
+          setError(
+            err instanceof Error ? err.message : 'Failed to load historical enrollment data'
+          );
+          console.error('Historical enrollment loading error:', err);
+        }
+      },
+      loadedFor === ncesCode ? 300 : 0
+    );
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [ready, ncesCode, yearRange, schoolYears]);
 
-  const loadHistoricalData = async () => {
-    setIsLoading(true);
-    setError(null);
-    setIsTableReady(false);
-
-    try {
-      setFrlByYear(
-        await dataService.getFrlByYear(ncesCode).catch(err => {
-          console.error('Failed to load lunch program data:', err);
-          return [];
-        })
-      );
-
-      // First, create the historical table with all years
-      // This is the expensive operation that loads all the data
-      await dataService.createMembershipHistoricalTable(ncesCode);
-      setIsTableReady(true);
-
-      // Now fetch the default view (total enrollment by year)
-      // This is fast because it's querying from the in-memory table
-      const yearData = await dataService.getHistoricalEnrollmentByYear(ncesCode);
-      setByYear(yearData);
-
-      // Pre-fetch the breakdown data as well since the table is already loaded
-      // This makes switching between views instant
-      const [raceData, sexData] = await Promise.all([
-        dataService.getHistoricalEnrollmentByRaceEthnicity(ncesCode),
-        dataService.getHistoricalEnrollmentBySex(ncesCode),
-      ]);
-
-      setByRaceEthnicity(raceData);
-      setBySex(sexData);
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : 'Failed to load historical enrollment data';
-      setError(errorMessage);
-      console.error('Historical enrollment loading error:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const isTableReady = loadedFor === ncesCode;
+  const isLoading = Boolean(ncesCode) && !dbError && !error && !isTableReady;
 
   return {
     byYear,
     byRaceEthnicity,
     bySex,
     frlByYear,
+    schoolYears,
+    yearRange,
+    setYearRange,
     isLoading,
-    error,
+    error: dbError ? `Database error: ${dbError}` : error,
     isTableReady,
   };
 }
