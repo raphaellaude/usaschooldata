@@ -154,7 +154,11 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
               dx: '-0.25em',
               fontFamily: 'ui-sans-serif, system-ui, sans-serif',
             }}
-            tickFormat={value => value.toLocaleString()}
+            tickFormat={value =>
+              Number(value).toLocaleString(undefined, {
+                notation: maxValue >= 100000 ? 'compact' : 'standard',
+              })
+            }
           />
 
           {/* X Axis */}

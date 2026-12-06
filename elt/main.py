@@ -200,6 +200,67 @@ def tiles():
     )
 
 
+@cli.command(name="districts")
+def districts():
+    conn = duckdb.connect(":memory:")
+    conn.execute("INSTALL spatial; LOAD spatial; SET geometry_always_xy = true;")
+
+    zips = sorted(Path(DIRECTORY).glob("raw/tiger/tl_*_*sd.zip"))
+    logger.info(f"Reading {len(zips)} TIGER/Line school district files")
+    reads = " UNION ALL ".join(
+        f"SELECT GEOID, NAME, geom FROM st_read('/vsizip/{z}/{z.stem}.shp')"
+        for z in zips
+    )
+    conn.execute(f"""
+    CREATE TABLE districts AS
+    SELECT GEOID AS leaid, NAME AS name, geom
+    FROM ({reads})
+    WHERE NAME <> 'School District Not Defined'
+    """)
+
+    conn.execute(f"""
+    COPY (
+        SELECT
+            leaid,
+            name,
+            ST_XMin(geom) AS xmin,
+            ST_YMin(geom) AS ymin,
+            ST_XMax(geom) AS xmax,
+            ST_YMax(geom) AS ymax,
+        FROM districts
+        ORDER BY leaid
+    ) TO '{DIRECTORY}/districts.parquet' (FORMAT parquet, COMPRESSION snappy);
+    """)
+
+    geojson_path = "/tmp/districts.geojsonseq"
+    os.makedirs(f"{DIRECTORY}/tiles", exist_ok=True)
+    conn.execute(f"""
+    COPY (SELECT leaid, geom FROM districts ORDER BY leaid)
+    TO '{geojson_path}' (FORMAT GDAL, DRIVER 'GeoJSONSeq');
+    """)
+
+    subprocess.run(
+        [
+            "tippecanoe",
+            "--force",
+            "--quiet",
+            "--output",
+            f"{DIRECTORY}/tiles/districts.pmtiles",
+            "--layer",
+            "districts",
+            "--minimum-zoom",
+            "0",
+            "--maximum-zoom",
+            "10",
+            "--detect-shared-borders",
+            "--no-tile-size-limit",
+            "--no-feature-limit",
+            geojson_path,
+        ],
+        check=True,
+    )
+
+
 @cli.command(name="membership")
 @click.option(
     "-y",

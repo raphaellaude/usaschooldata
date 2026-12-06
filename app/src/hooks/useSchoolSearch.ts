@@ -43,16 +43,27 @@ export function useSchoolSearch(
     // Create a local table with the most recent school data including filterable fields
     const createTableQuery = `
       CREATE OR REPLACE TABLE school_directory AS
-      SELECT
-        ncessch,
-        sch_name,
-        state_code,
-        sch_type,
-        sch_level,
-        charter,
-        school_year
-      FROM read_parquet('${dataDirectory}/directory.parquet')
-      WHERE school_year_no = 1
+      WITH schools AS (
+        SELECT
+          ncessch,
+          sch_name,
+          state_code,
+          sch_type,
+          sch_level,
+          charter,
+          school_year
+        FROM read_parquet('${dataDirectory}/directory.parquet')
+        WHERE school_year_no = 1
+      )
+      SELECT * FROM schools
+      UNION ALL BY NAME
+      SELECT d.leaid AS ncessch, d.name AS sch_name, s.state_code, s.school_year
+      FROM read_parquet('${dataDirectory}/districts.parquet') d
+      LEFT JOIN (
+        SELECT left(ncessch, 2) AS fips, any_value(state_code) AS state_code, max(school_year) AS school_year
+        FROM schools
+        GROUP BY 1
+      ) s ON left(d.leaid, 2) = s.fips
     `;
 
     await duckDBService.query(createTableQuery);
@@ -97,7 +108,7 @@ export function useSchoolSearch(
         school_year
       FROM school_directory
       ${whereClause}
-      ORDER BY sch_name
+      ORDER BY length(ncessch), sch_name
       LIMIT 50
     `;
 

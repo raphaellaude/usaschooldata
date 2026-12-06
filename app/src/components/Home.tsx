@@ -114,14 +114,50 @@ export default function Home() {
   const columns = useMemo(
     () => [
       columnHelper.accessor('sch_name', {
-        header: 'School Name',
+        header: 'Name',
         cell: info => (
-          <Link
-            to={`/profiles/${info.row.original.ncessch}?year=${info.row.original.school_year}`}
-            className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
-          >
-            {info.getValue()}
-          </Link>
+          <span className="flex items-center gap-2">
+            {info.row.original.ncessch.length === 7 ? (
+              <svg
+                viewBox="0 0 64 64"
+                className="h-4 w-4 shrink-0 fill-gray-700"
+                aria-label="District"
+              >
+                <title>District</title>
+                <path
+                  d="M4.6,17.2c-.4-1.4.4-2.8,1.8-3.3L21,8.6c.9-.3,1.9-.1,2.6.6l4.2,4.1c.8.8,2,1,3,.5l12.6-6.6c1-.5,2.3-.4,3.1.4l10.8,9.7c.9.8,1.1,2,.6,3l-4.3,9.1c-.4.8-.4,1.8.1,2.6l6.3,10.6c.7,1.2.4,2.7-.7,3.5L45,57.7c-.8.6-1.8.7-2.7.3l-11.6-5c-.7-.3-1.5-.3-2.2,0l-14.6,6.6c-1.6.7-3.4-.3-3.6-2l-2-15.2c-.1-.6-.3-1.1-.7-1.5L3.4,35.6c-.8-.9-.9-2.2-.3-3.2l2.7-4.4c.4-.6.5-1.4.3-2.1Z"
+                  fill="none"
+                  className="stroke-gray-700"
+                  strokeWidth="8"
+                  strokeLinejoin="round"
+                  transform="translate(32 33) scale(.88) translate(-32 -33)"
+                />
+                <circle cx="25" cy="27" r="4.6" />
+                <circle cx="40" cy="36" r="4.6" />
+                <circle cx="25" cy="43" r="4.6" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 64 64"
+                className="h-4 w-4 shrink-0 fill-gray-700"
+                aria-label="School"
+              >
+                <title>School</title>
+                <path d="M30.2,10.6V2.9c0-1.1,1.1-1.8,2.1-1.3l9.4,4.6c1,.5,1,1.9,0,2.4l-7.9,3.6Z" />
+                <path d="M5.1,30.4L29.7,11c1.4-1.1,3.3-1.1,4.7,0l24.5,19.4c1.5,1.2.7,3.6-1.2,3.6H6.3c-1.9,0-2.7-2.4-1.2-3.6Z" />
+                <path
+                  fillRule="evenodd"
+                  d="M10.6,38.2c0-1.1.9-2,2-2h38.8c1.1,0,2,.9,2,2v18.6c0,1.8-1.4,3.2-3.2,3.2H13.8c-1.8,0-3.2-1.4-3.2-3.2ZM27,60V49.2c0-2.8,2.2-5,5-5s5,2.2,5,5V60Z"
+                />
+              </svg>
+            )}
+            <Link
+              to={`/profiles/${info.row.original.ncessch}?year=${info.row.original.school_year}`}
+              className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
+            >
+              {info.getValue()}
+            </Link>
+          </span>
         ),
       }),
       columnHelper.accessor('state_code', {

@@ -23,14 +23,14 @@ export interface HistoricalEnrollmentData {
 }
 
 /**
- * Hook for fetching historical enrollment data for a school
+ * Hook for fetching historical enrollment data for a school or district
  * Creates a historical membership table on mount and provides data for different breakdowns
  *
- * @param schoolCode - The NCES school code (12 characters)
+ * @param ncesCode - The NCES school (NCESSCH) or district (LEAID) code
  * @param enabled - Whether to start loading data (default: true). Set to false to defer loading.
  */
 export function useHistoricalEnrollment(
-  schoolCode: string,
+  ncesCode: string,
   enabled: boolean = true
 ): HistoricalEnrollmentData {
   const [byYear, setByYear] = useState<{school_year: string; total_enrollment: number}[]>([]);
@@ -53,7 +53,7 @@ export function useHistoricalEnrollment(
   const {isInitialized, error: dbError} = useDuckDB();
 
   useEffect(() => {
-    if (!schoolCode || schoolCode.length !== 12) {
+    if (!ncesCode) {
       setIsLoading(false);
       return;
     }
@@ -74,7 +74,7 @@ export function useHistoricalEnrollment(
     }
 
     loadHistoricalData();
-  }, [schoolCode, enabled, isInitialized, dbError]);
+  }, [ncesCode, enabled, isInitialized, dbError]);
 
   const loadHistoricalData = async () => {
     setIsLoading(true);
@@ -84,19 +84,19 @@ export function useHistoricalEnrollment(
     try {
       // First, create the historical table with all years
       // This is the expensive operation that loads all the data
-      await dataService.createSchoolMembershipHistoricalTable(schoolCode);
+      await dataService.createMembershipHistoricalTable(ncesCode);
       setIsTableReady(true);
 
       // Now fetch the default view (total enrollment by year)
       // This is fast because it's querying from the in-memory table
-      const yearData = await dataService.getHistoricalEnrollmentByYear(schoolCode);
+      const yearData = await dataService.getHistoricalEnrollmentByYear(ncesCode);
       setByYear(yearData);
 
       // Pre-fetch the breakdown data as well since the table is already loaded
       // This makes switching between views instant
       const [raceData, sexData] = await Promise.all([
-        dataService.getHistoricalEnrollmentByRaceEthnicity(schoolCode),
-        dataService.getHistoricalEnrollmentBySex(schoolCode),
+        dataService.getHistoricalEnrollmentByRaceEthnicity(ncesCode),
+        dataService.getHistoricalEnrollmentBySex(ncesCode),
       ]);
 
       setByRaceEthnicity(raceData);

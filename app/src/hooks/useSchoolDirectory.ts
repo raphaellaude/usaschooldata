@@ -1,5 +1,6 @@
 import {useState, useEffect} from 'react';
 import {duckDBService} from '../services/duckdb';
+import {DEFAULT_SCHOOL_YEAR} from '../constants';
 
 const SY_STATUS_VALUES = [
   'Open', // 1
@@ -32,6 +33,7 @@ export interface SchoolDirectoryInfo {
   state_leaid: string;
   latitude: number | null;
   longitude: number | null;
+  bounds: [number, number, number, number] | null;
   grade_pk?: string | number | null;
   grade_kg?: string | number | null;
   grade_01?: string | number | null;
@@ -49,7 +51,7 @@ export interface SchoolDirectoryInfo {
   grade_13?: string | number | null;
   grade_ug?: string | number | null;
   grade_ae?: string | number | null;
-  [key: string]: string | number | null | undefined;
+  [key: string]: string | number | number[] | null | undefined;
 }
 
 export function useSchoolDirectory(ncessch: string | undefined, schoolYear: string | undefined) {
@@ -78,15 +80,40 @@ export function useSchoolDirectory(ncessch: string | undefined, schoolYear: stri
       try {
         // Query the directory parquet file directly for this school and year
         // Don't assume the local table exists
-        const query = `
-          SELECT *
+        const code = ncessch.replace(/'/g, "''");
+        const query =
+          ncessch.length === 12
+            ? `
+          SELECT *, longitude AS xmin, latitude AS ymin, longitude AS xmax, latitude AS ymax
           FROM read_parquet('${dataDirectory}/directory.parquet')
-          WHERE ncessch = '${ncessch.replace(/'/g, "''")}'
+          WHERE ncessch = '${code}'
             AND ${schoolYear ? `school_year = '${schoolYear.replace(/'/g, "''")}'` : 'school_year_no = 1'}
           LIMIT 1
+        `
+            : `
+          SELECT
+            d.name AS sch_name,
+            coalesce(d.xmin, s.xmin) AS xmin,
+            coalesce(d.ymin, s.ymin) AS ymin,
+            coalesce(d.xmax, s.xmax) AS xmax,
+            coalesce(d.ymax, s.ymax) AS ymax
+          FROM (
+            SELECT
+              min(longitude) AS xmin,
+              min(latitude) AS ymin,
+              max(longitude) AS xmax,
+              max(latitude) AS ymax
+            FROM read_parquet('${dataDirectory}/directory.parquet')
+            WHERE starts_with(ncessch, '${code}')
+              AND school_year = '${(schoolYear || DEFAULT_SCHOOL_YEAR).replace(/'/g, "''")}'
+          ) s
+          LEFT JOIN read_parquet('${dataDirectory}/districts.parquet') d ON d.leaid = '${code}'
         `;
 
         const table = await duckDBService.query(query);
+        const bounds = ['xmin', 'ymin', 'xmax', 'ymax'].map(column =>
+          duckDBService.getScalarValue(table, 0, column)
+        );
 
         const results = {
           sch_name: duckDBService.getScalarValue(table, 0, 'sch_name'),
@@ -102,6 +129,7 @@ export function useSchoolDirectory(ncessch: string | undefined, schoolYear: stri
           state_leaid: duckDBService.getScalarValue(table, 0, 'state_leaid'),
           latitude: duckDBService.getScalarValue(table, 0, 'latitude'),
           longitude: duckDBService.getScalarValue(table, 0, 'longitude'),
+          bounds: bounds.every(value => value != null) ? bounds : null,
           grade_pk: duckDBService.getScalarValue(table, 0, 'grade_pk'),
           grade_kg: duckDBService.getScalarValue(table, 0, 'grade_kg'),
           grade_01: duckDBService.getScalarValue(table, 0, 'grade_01'),

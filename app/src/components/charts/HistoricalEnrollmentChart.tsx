@@ -391,7 +391,9 @@ const HistoricalEnrollmentChartInner = ({
                     if (isPercentStacked) {
                       return `${value}%`;
                     }
-                    return value.toLocaleString();
+                    return Number(value).toLocaleString(undefined, {
+                      notation: maxValue >= 100000 ? 'compact' : 'standard',
+                    });
                   }}
                 />
 
