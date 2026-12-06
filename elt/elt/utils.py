@@ -1,7 +1,12 @@
+import re
 import shutil
 import subprocess
 from pathlib import Path
 from zipfile import ZipFile
+
+import duckdb
+
+from elt.constants import DIRECTORY
 
 
 def clean_csv_to_utf8(
@@ -95,3 +100,76 @@ def get_all_csvs_in_zip(zip_file_path: str | Path) -> list[Path]:
     csvs += list(dest_dir.glob("**/*.txt"))
 
     return csvs
+
+
+def source_relation(dataset: str, yr: str, config: dict, csv_options: str = "") -> str:
+    if yr not in config["universe"]:
+        url = config[dataset][yr]["url"]
+        csv = get_all_csvs_in_zip(
+            Path(DIRECTORY) / "raw" / dataset / url_filename(url)
+        )[0]
+        clean_csv_to_utf8(csv)
+        return f"read_csv('{csv}'{csv_options})"
+
+    out = Path("/tmp/universe") / f"{yr}.parquet"
+    if out.exists():
+        return f"read_parquet('{out}')"
+
+    universe_config = config["universe"][yr]
+    raw_dir = Path(DIRECTORY) / "raw" / "universe"
+    files = []
+    for url in universe_config["urls"]:
+        zip_path = raw_dir / url_filename(url)
+        dest_dir = Path("/tmp") / zip_path.stem
+        recursive_unzip(zip_path, dest_dir=dest_dir)
+        for f in dest_dir.rglob("*"):
+            if f.suffix.lower() in (".dat", ".txt"):
+                f.write_text(
+                    f.read_bytes().decode("cp1252", errors="replace"), encoding="utf-8"
+                )
+                files.append(str(f))
+
+    conn = duckdb.connect(":memory:")
+    if "layout_url" in universe_config:
+        layout = (raw_dir / url_filename(universe_config["layout_url"])).read_bytes()
+        positions = re.findall(
+            r"^([A-Z][A-Z0-9_]*)\s+(?:A?N\s+)?(\d+)\s*[-\s]\s*(\d+)",
+            layout.decode("cp1252", errors="replace"),
+            re.MULTILINE,
+        )
+        source = (
+            f"read_csv({files}, columns={{'line': 'VARCHAR'}}, delim='\x01', header=false, "
+            "quote='', escape='')"
+        )
+        columns = [
+            (
+                name,
+                f"nullif(trim(substr(line, {start}, {int(end) - int(start) + 1})), '')",
+            )
+            for name, start, end in positions
+        ]
+    else:
+        source = f"read_csv({files}, delim='\t', header=true, all_varchar=true)"
+        columns = [
+            (name, f'"{name}"') for name in conn.sql(f"FROM {source} LIMIT 0").columns
+        ]
+
+    selects = {}
+    for name, expr in columns:
+        selects.setdefault(name.removesuffix(universe_config.get("suffix", "")), expr)
+
+    start_year = int(yr[2:4]) + (1900 if int(yr[2:4]) > 50 else 2000)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    conn.execute(f"""
+    COPY (
+        SELECT
+            '{start_year}-{start_year + 1}' AS SCHOOL_YEAR,
+            {", ".join(f'{expr} AS "{name}"' for name, expr in selects.items())}
+        FROM {source}
+    ) TO '{out}' (FORMAT parquet)
+    """)
+    return f"read_parquet('{out}')"
+
+
+def url_filename(url: str) -> str:
+    return url.rsplit("/", 1)[-1]
