@@ -48,6 +48,7 @@ export function useSchoolSearch(
         SELECT
           ncessch,
           sch_name,
+          lea_name,
           state_code,
           sch_type,
           sch_level,
@@ -58,7 +59,7 @@ export function useSchoolSearch(
       )
       SELECT * FROM schools
       UNION ALL BY NAME
-      SELECT d.leaid AS ncessch, d.name AS sch_name, s.state_code, s.school_year
+      SELECT d.leaid AS ncessch, d.name AS sch_name, NULL::VARCHAR AS lea_name, s.state_code, s.school_year
       FROM read_parquet('${dataDirectory}/districts.parquet') d
       LEFT JOIN (
         SELECT left(ncessch, 2) AS fips, any_value(state_code) AS state_code, max(school_year) AS school_year
@@ -75,8 +76,11 @@ export function useSchoolSearch(
       // Build filter conditions
       const filterConditions: string[] = [];
 
+      const nameMatch = `LOWER(sch_name) LIKE LOWER('%${sanitizeQuery(query)}%')`;
       if (query.length >= 3) {
-        filterConditions.push(`LOWER(sch_name) LIKE LOWER('%${sanitizeQuery(query)}%')`);
+        filterConditions.push(
+          `(${nameMatch} OR LOWER(lea_name) LIKE LOWER('%${sanitizeQuery(query)}%'))`
+        );
       }
 
       if (searchFilters.kind) {
@@ -106,6 +110,7 @@ export function useSchoolSearch(
       SELECT
         ncessch,
         sch_name,
+        lea_name,
         state_code,
         sch_type,
         sch_level,
@@ -113,7 +118,7 @@ export function useSchoolSearch(
         school_year
       FROM school_directory
       ${whereClause}
-      ORDER BY length(ncessch), sch_name
+      ORDER BY length(ncessch), ${nameMatch} DESC, sch_name
       LIMIT 50
     `;
 
