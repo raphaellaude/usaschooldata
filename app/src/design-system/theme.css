@@ -1,0 +1,111 @@
+:root {
+  --ink: #171717;
+  --series: #404040;
+  --rule: var(--ink);
+  --link: #2563eb;
+  --link-hover: #1e40af;
+  --success: #16a34a;
+}
+
+.radix-themes {
+  --default-font-family: system-ui, sans-serif;
+  --heading-font-family: system-ui, sans-serif;
+  --color-background: #fff;
+  --color-panel-solid: #fff;
+  --color-surface: #fff;
+  --focus-8: #3b82f6;
+
+  --shadow-2: 0 0 0 1px var(--rule);
+  --shadow-3: 0 0 0 1px var(--rule);
+  --shadow-4: 0 0 0 1px var(--rule);
+  --shadow-5: 0 0 0 1px var(--rule);
+  --shadow-6: 0 0 0 1px var(--rule);
+
+  --cursor-button: pointer;
+  --cursor-checkbox: pointer;
+  --cursor-menu-item: pointer;
+  --cursor-slider-thumb: grab;
+  --cursor-slider-thumb-active: grabbing;
+}
+
+/* Accent is ink: solid controls, checked states and slider ranges are black. */
+.radix-themes[data-accent-color='gray'],
+[data-accent-color='gray'] {
+  --accent-9: var(--ink);
+  --accent-10: #262626;
+  --accent-12: var(--ink);
+  --accent-contrast: #fff;
+  --accent-indicator: var(--ink);
+  --accent-track: var(--ink);
+}
+
+.rt-TextFieldRoot:where(.rt-variant-surface),
+.rt-TextFieldRoot:where(.rt-variant-surface):where(:focus-within),
+.rt-SelectTrigger:where(.rt-variant-surface),
+.rt-SelectTrigger:where(.rt-variant-surface):where(:hover, [data-state='open']),
+.rt-BaseCheckboxRoot:where(.rt-variant-surface)::before,
+.rt-BaseButton:where(.rt-variant-outline) {
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.rt-TextFieldRoot:where(.rt-variant-surface):where(:focus-within) {
+  outline: 2px solid var(--focus-8);
+  outline-offset: -1px;
+}
+
+.rt-BaseButton:where(.rt-variant-outline) {
+  color: var(--ink);
+}
+
+.rt-BaseCard:where(.rt-variant-surface) {
+  --base-card-surface-box-shadow: 0 0 0 1px var(--rule);
+  --base-card-surface-hover-box-shadow: 0 0 0 1px var(--rule);
+}
+
+.rt-TableRoot:where(.rt-variant-surface) {
+  border-color: var(--rule);
+}
+
+.rt-TableRootTable {
+  --table-row-box-shadow: inset 0 -1px var(--rule);
+}
+
+.rt-SegmentedControlRoot {
+  background-image: none;
+  background-color: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.rt-SegmentedControlIndicator::before {
+  --segmented-control-indicator-background-color: var(--ink);
+  box-shadow: none;
+}
+
+.rt-SegmentedControlItem:where([data-state='on']) {
+  color: #fff;
+}
+
+.rt-SliderTrack {
+  background-color: var(--gray-a4);
+  box-shadow: none;
+}
+
+.rt-SliderThumb::after {
+  --slider-thumb-box-shadow: 0 0 0 1px var(--rule);
+}
+
+.rt-Link {
+  color: var(--link);
+  text-decoration-color: currentColor;
+}
+
+.rt-Link:where(:any-link, button):where(:hover) {
+  color: var(--link-hover);
+}
+
+.maplibregl-ctrl-group,
+.maplibregl-ctrl-attrib,
+.maplibregl-popup-content {
+  border-radius: 0 !important;
+  box-shadow: 0 0 0 1px var(--rule) !important;
+}

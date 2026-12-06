@@ -1,5 +1,5 @@
 import React from 'react';
-import {Link, useParams, useSearchParams} from 'react-router-dom';
+import {Link as RouterLink, useParams, useSearchParams} from 'react-router-dom';
 import {useDuckDB} from '../hooks/useDuckDB';
 import {useProfileData} from '../hooks/useProfileData';
 import {useSchoolDirectory} from '../hooks/useSchoolDirectory';
@@ -10,8 +10,10 @@ import BarChart from './charts/BarChart';
 import HistoricalEnrollmentChart from './charts/HistoricalEnrollmentChart';
 import CopyableWrapper from './CopyableWrapper';
 import GradeBand from './GradeBand';
-import {DEFAULT_SCHOOL_YEAR, FRL_COLORS} from '../constants';
+import {DEFAULT_SCHOOL_YEAR} from '../constants';
 import {Link1Icon, ExternalLinkIcon} from '@radix-ui/react-icons';
+import {Callout, Heading, Link, SectionHeading, Text} from '../design-system';
+import {FRL_COLORS, SEX_COLORS} from '../design-system/charts';
 
 const SchoolMap = React.lazy(() => import('./SchoolMap'));
 
@@ -137,9 +139,11 @@ export default function Profile() {
       <div>
         {summary ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="rounded-lg">
-              <div className="text-lg font-medium text-gray-900 mb-4">Total enrollment</div>
-              <div className="text-6xl font-bold text-gray-900">
+            <div>
+              <Heading as="h4" size="4" weight="medium" className="mb-4">
+                Total enrollment
+              </Heading>
+              <div className="text-6xl font-bold text-ink">
                 {summary.totalEnrollment?.toLocaleString() || 'N/A'}
               </div>
             </div>
@@ -151,8 +155,10 @@ export default function Profile() {
                 className="lg:col-span-2"
                 sql={gradeData.sql}
               >
-                <div className="rounded-lg">
-                  <h4 className="text-lg font-medium text-gray-900 mb-4">Students by grade</h4>
+                <div>
+                  <Heading as="h4" size="4" weight="medium" className="mb-4">
+                    Students by grade
+                  </Heading>
                   <div className="h-[400px]">
                     <BarChart data={gradeChartData} />
                   </div>
@@ -161,7 +167,7 @@ export default function Profile() {
             )}
           </div>
         ) : (
-          <p className="text-gray-600">No overview data available</p>
+          <p className="text-muted">No overview data available</p>
         )}
       </div>
     );
@@ -171,8 +177,8 @@ export default function Profile() {
     if (!summary?.demographics) {
       return (
         <div>
-          <h3>Demographics</h3>
-          <p>No demographic data available</p>
+          <SectionHeading id="demographics">Demographics</SectionHeading>
+          <Text className="text-muted">No demographic data available</Text>
         </div>
       );
     }
@@ -199,29 +205,16 @@ export default function Profile() {
 
     return (
       <div>
-        <h3 className="text-sm font-semibold text-gray-600 mb-6 group">
-          <a
-            href="#demographics"
-            className="hover:text-gray-900 inline-flex items-center gap-2"
-            onClick={e => {
-              e.preventDefault();
-              copyLinkToClipboard('#demographics');
-              window.location.hash = 'demographics';
-            }}
-          >
-            Demographics
-            <Link1Icon
-              className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '#demographics' ? 'text-green-600' : ''}`}
-            />
-          </a>
-        </h3>
+        <SectionHeading id="demographics">Demographics</SectionHeading>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Sex Demographics - Doughnut Chart */}
           <CopyableWrapper data={sexData} filename="gender-demographics" sql={summary.sql}>
-            <div className="rounded-lg">
-              <h4 className="text-lg font-medium text-gray-900 mb-4">Sex</h4>
+            <div>
+              <Heading as="h4" size="4" weight="medium" className="mb-4">
+                Sex
+              </Heading>
               <div className="flex flex-col">
-                <DoughnutChart data={sexData} width={280} height={240} />
+                <DoughnutChart data={sexData} width={280} height={240} colorMapping={SEX_COLORS} />
               </div>
             </div>
           </CopyableWrapper>
@@ -233,8 +226,10 @@ export default function Profile() {
             className="lg:col-span-2"
             sql={summary.sql}
           >
-            <div className="rounded-lg">
-              <h4 className="text-lg font-medium text-gray-900 mb-4">Race & ethnicity</h4>
+            <div>
+              <Heading as="h4" size="4" weight="medium" className="mb-4">
+                Race & ethnicity
+              </Heading>
               <div className="h-[300px]">
                 <BarChart data={raceData} />
               </div>
@@ -263,39 +258,18 @@ export default function Profile() {
 
     return (
       <div>
-        <h3 className="text-sm font-semibold text-gray-600 mb-6 group">
-          <a
-            href="#lunch"
-            className="hover:text-gray-900 inline-flex items-center gap-2"
-            onClick={e => {
-              e.preventDefault();
-              copyLinkToClipboard('#lunch');
-              window.location.hash = 'lunch';
-            }}
-          >
-            Free & Reduced-Price Lunch
-            <Link1Icon
-              className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '#lunch' ? 'text-green-600' : ''}`}
-            />
-          </a>
-        </h3>
+        <SectionHeading id="lunch">Free & Reduced-Price Lunch</SectionHeading>
         {frl?.eligible != null ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="rounded-lg">
-              <div className="text-lg font-medium text-gray-900 mb-4">Eligible students</div>
-              <div className="text-6xl font-bold text-gray-900">
+            <div>
+              <Heading as="h4" size="4" weight="medium" className="mb-4">
+                Eligible students
+              </Heading>
+              <div className="text-6xl font-bold text-ink">
                 {totalEnrollment > 0
                   ? `${Math.round((frl.eligible / totalEnrollment) * 100)}%`
                   : frl.eligible.toLocaleString()}
               </div>
-              <p className="text-gray-600 mt-2">
-                {frl.eligible.toLocaleString()} students eligible for free or reduced-price lunch
-              </p>
-              {frl.direct_certification != null && (
-                <p className="text-gray-600 mt-2">
-                  {frl.direct_certification.toLocaleString()} students directly certified
-                </p>
-              )}
             </div>
             <CopyableWrapper
               data={lunchData}
@@ -303,8 +277,10 @@ export default function Profile() {
               sql={historicalEnrollmentData.sql.frl}
               className="lg:col-span-2"
             >
-              <div className="rounded-lg">
-                <h4 className="text-lg font-medium text-gray-900 mb-4">Lunch eligibility</h4>
+              <div>
+                <Heading as="h4" size="4" weight="medium" className="mb-4">
+                  Lunch eligibility
+                </Heading>
                 <DoughnutChart
                   data={lunchData}
                   width={280}
@@ -315,9 +291,9 @@ export default function Profile() {
             </CopyableWrapper>
           </div>
         ) : historicalEnrollmentData.isLoading ? (
-          <p className="text-gray-400 animate-pulse">Loading lunch program data...</p>
+          <p className="animate-pulse text-subtle">Loading lunch program data...</p>
         ) : (
-          <p className="text-gray-600">No lunch program data reported for {year}</p>
+          <p className="text-muted">No lunch program data reported for {year}</p>
         )}
       </div>
     );
@@ -325,48 +301,33 @@ export default function Profile() {
 
   const renderRawData = () => (
     <div>
-      <h3 className="text-sm font-semibold text-gray-600 mb-6 group">
-        <a
-          href="#data"
-          className="hover:text-gray-900 inline-flex items-center gap-2"
-          onClick={e => {
-            e.preventDefault();
-            copyLinkToClipboard('#data');
-            window.location.hash = 'data';
-          }}
-        >
-          Raw Membership Data
-          <Link1Icon
-            className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '#data' ? 'text-green-600' : ''}`}
-          />
-        </a>
-      </h3>
+      <SectionHeading id="data">Raw Membership Data</SectionHeading>
       {membershipData.length > 0 ? (
         <div>
           <CopyableWrapper data={membershipData} filename="membership-data" sql={membershipSQL}>
-            <p className="text-gray-600 mb-4">Showing {membershipData.length} records</p>
-            <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+            <p className="mb-4 text-muted">Showing {membershipData.length} records</p>
+            <div className="border border-rule bg-white">
               <div className="max-h-96 overflow-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-gray-50 sticky top-0">
-                      <th className="px-3 py-2 text-left font-medium text-gray-900 border-b border-gray-200">
+                    <tr className="sticky top-0 bg-white">
+                      <th className="px-3 py-2 text-left font-medium text-ink border-b border-rule">
                         School Year
                       </th>
-                      <th className="px-3 py-2 text-left font-medium text-gray-900 border-b border-gray-200">
+                      <th className="px-3 py-2 text-left font-medium text-ink border-b border-rule">
                         Grade
                       </th>
-                      <th className="px-3 py-2 text-left font-medium text-gray-900 border-b border-gray-200">
+                      <th className="px-3 py-2 text-left font-medium text-ink border-b border-rule">
                         Race/Ethnicity
                       </th>
-                      <th className="px-3 py-2 text-left font-medium text-gray-900 border-b border-gray-200">
+                      <th className="px-3 py-2 text-left font-medium text-ink border-b border-rule">
                         Sex
                       </th>
-                      <th className="px-3 py-2 text-right font-medium text-gray-900 border-b border-gray-200">
+                      <th className="px-3 py-2 text-right font-medium text-ink border-b border-rule">
                         Student Count
                       </th>
                       {entityType === 'district' && (
-                        <th className="px-3 py-2 text-left font-medium text-gray-900 border-b border-gray-200">
+                        <th className="px-3 py-2 text-left font-medium text-ink border-b border-rule">
                           School Code
                         </th>
                       )}
@@ -374,16 +335,16 @@ export default function Profile() {
                   </thead>
                   <tbody>
                     {membershipData.slice(0, 100).map((row, index) => (
-                      <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                        <td className="px-3 py-2 text-gray-900">{row.school_year}</td>
-                        <td className="px-3 py-2 text-gray-900">{row.grade}</td>
-                        <td className="px-3 py-2 text-gray-900">{row.race_ethnicity}</td>
-                        <td className="px-3 py-2 text-gray-900">{row.sex}</td>
-                        <td className="px-3 py-2 text-right text-gray-900">
+                      <tr key={index} className="border-b border-rule">
+                        <td className="px-3 py-2 text-ink">{row.school_year}</td>
+                        <td className="px-3 py-2 text-ink">{row.grade}</td>
+                        <td className="px-3 py-2 text-ink">{row.race_ethnicity}</td>
+                        <td className="px-3 py-2 text-ink">{row.sex}</td>
+                        <td className="px-3 py-2 text-right text-ink">
                           {(row.student_count || row.total_student_count || 0).toLocaleString()}
                         </td>
                         {entityType === 'district' && (
-                          <td className="px-3 py-2 text-gray-900">{row.ncessch}</td>
+                          <td className="px-3 py-2 text-ink">{row.ncessch}</td>
                         )}
                       </tr>
                     ))}
@@ -393,13 +354,13 @@ export default function Profile() {
             </div>
           </CopyableWrapper>
           {membershipData.length > 100 && (
-            <p className="text-gray-600 text-sm mt-4 italic">
+            <p className="mt-4 text-sm italic text-muted">
               Showing first 100 rows of {membershipData.length} total records
             </p>
           )}
         </div>
       ) : (
-        <p className="text-gray-600">No membership data available</p>
+        <p className="text-muted">No membership data available</p>
       )}
     </div>
   );
@@ -407,36 +368,21 @@ export default function Profile() {
   const renderHistoricalEnrollment = () => {
     return (
       <div>
-        <h3 className="text-sm font-semibold text-gray-600 mb-6 group">
-          <a
-            href="#historical-enrollment"
-            className="hover:text-gray-900 inline-flex items-center gap-2"
-            onClick={e => {
-              e.preventDefault();
-              copyLinkToClipboard('#historical-enrollment');
-              window.location.hash = 'historical-enrollment';
-            }}
-          >
-            Historical Enrollment
-            <Link1Icon
-              className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '#historical-enrollment' ? 'text-green-600' : ''}`}
-            />
-          </a>
-        </h3>
+        <SectionHeading id="historical-enrollment">Historical Enrollment</SectionHeading>
         {historicalEnrollmentData.isLoading ? (
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
-            <div className="flex items-center justify-center h-64 text-gray-400">
+          <div className="border border-rule bg-white p-6">
+            <div className="flex items-center justify-center h-64 text-subtle">
               <div className="animate-pulse">Loading historical enrollment data...</div>
             </div>
           </div>
         ) : historicalEnrollmentData.error ? (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-            <p className="text-red-700">
+          <Callout.Root color="red">
+            <Callout.Text>
               Failed to load historical enrollment data: {historicalEnrollmentData.error}
-            </p>
-          </div>
+            </Callout.Text>
+          </Callout.Root>
         ) : (
-          <div className="rounded-lg">
+          <div>
             <HistoricalEnrollmentChart
               historicalData={historicalEnrollmentData}
               currentYear={year}
@@ -452,9 +398,9 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-white w-full">
-      <header className="relative border-b border-gray-200 z-10">
+      <header className="relative border-b border-rule z-10">
         {showMap && (
-          <div className="h-56 w-full bg-gray-100 md:absolute md:inset-0 md:h-auto">
+          <div className="h-56 w-full border-b border-rule bg-wash md:absolute md:inset-0 md:h-auto md:border-b-0">
             {directoryInfo?.bounds && (
               <React.Suspense fallback={null}>
                 <SchoolMap
@@ -475,17 +421,17 @@ export default function Profile() {
             ref={summaryCardRef}
             className={
               showMap
-                ? 'pointer-events-auto md:max-w-xl md:bg-white md:rounded-lg md:shadow-lg md:p-6'
+                ? 'pointer-events-auto md:max-w-xl md:border md:border-rule md:bg-white md:p-6'
                 : ''
             }
           >
-            <h1 className="text-4xl font-display font-semibold text-gray-900 flex items-center gap-3 mb-2 group">
+            <h1 className="text-4xl font-display font-semibold text-ink flex items-center gap-3 mb-2 group">
               {directoryLoading ? (
-                <span className="text-gray-400">Loading...</span>
+                <span className="text-subtle">Loading...</span>
               ) : directoryInfo?.sch_name ? (
                 <a
                   href="#"
-                  className="hover:text-gray-600 inline-flex items-center gap-2"
+                  className="hover:text-muted inline-flex items-center gap-2"
                   onClick={e => {
                     e.preventDefault();
                     copyLinkToClipboard('');
@@ -493,7 +439,7 @@ export default function Profile() {
                 >
                   {directoryInfo.sch_name}
                   <Link1Icon
-                    className={`w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '' ? 'text-green-600' : ''}`}
+                    className={`w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity ${copiedLink === '' ? 'text-success' : ''}`}
                   />
                 </a>
               ) : (
@@ -501,14 +447,14 @@ export default function Profile() {
               )}
             </h1>
             {directoryInfo?.street_address && (
-              <p className="text-gray-600 mb-2">
+              <p className="text-muted mb-2">
                 {directoryInfo.street_address}, {directoryInfo.city}, {directoryInfo.state_code}{' '}
                 {directoryInfo.zip_code}
                 {directoryInfo.county_name && ` · ${directoryInfo.county_name}`}
               </p>
             )}
             <div
-              className={`grid text-sm text-gray-500 ${showMap ? 'sm:grid-cols-2' : 'lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1'}`}
+              className={`grid text-sm text-muted ${showMap ? 'sm:grid-cols-2' : 'lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1'}`}
             >
               <span className="flex items-center gap-2">
                 NCES ID: {ncesCode}
@@ -516,7 +462,7 @@ export default function Profile() {
                   href={`https://nces.ed.gov/ccd/schoolsearch/school_detail.asp?Search=1&ID=${ncesCode}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:text-blue-800 inline-flex items-center gap-1"
+                  className="text-link hover:text-link-hover inline-flex items-center gap-1"
                   title="View on NCES School Search"
                 >
                   <ExternalLinkIcon className="w-3 h-3" />
@@ -529,11 +475,10 @@ export default function Profile() {
               {entityType === 'school' && (
                 <span>
                   District:{' '}
-                  <Link
-                    to={`/profiles/${ncesCode.slice(0, 7)}`}
-                    className="text-blue-600 hover:text-blue-800"
-                  >
-                    {directoryInfo?.lea_name || ncesCode.slice(0, 7)}
+                  <Link asChild>
+                    <RouterLink to={`/profiles/${ncesCode.slice(0, 7)}`}>
+                      {directoryInfo?.lea_name || ncesCode.slice(0, 7)}
+                    </RouterLink>
                   </Link>
                 </span>
               )}
@@ -558,22 +503,19 @@ export default function Profile() {
             )}
 
             {/* Navigation */}
-            <nav className="mt-4 flex space-x-6">
-              <a href="#demographics" className="text-blue-600 hover:text-blue-800 text-sm">
+            <nav className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+              <Link href="#demographics" size="2">
                 &rarr; Demographics
-              </a>
-              <a href="#lunch" className="text-blue-600 hover:text-blue-800 text-sm">
+              </Link>
+              <Link href="#lunch" size="2">
                 &rarr; Lunch Eligibility
-              </a>
-              <a href="#data" className="text-blue-600 hover:text-blue-800 text-sm">
-                &rarr; Raw Data
-              </a>
-              <a
-                href="#historical-enrollment"
-                className="text-blue-600 hover:text-blue-800 text-sm"
-              >
+              </Link>
+              <Link href="#historical-enrollment" size="2">
                 &rarr; Historical Enrollment
-              </a>
+              </Link>
+              <Link href="#data" size="2">
+                &rarr; Raw Data
+              </Link>
             </nav>
           </div>
         </div>
@@ -582,19 +524,15 @@ export default function Profile() {
       {/* Year Fallback Notification */}
       {fallbackToDefault && urlYear && urlYear !== DEFAULT_SCHOOL_YEAR && (
         <div className="max-w-5xl mx-auto px-6 mt-4">
-          <div className="bg-amber-50 border-l-4 border-amber-400 p-4">
-            <div className="flex">
-              <div className="ml-3">
-                <p className="text-sm text-amber-700">
-                  <span className="font-medium">Note:</span> Data for school year {urlYear} is not
-                  available. Showing data for {DEFAULT_SCHOOL_YEAR} instead.
-                  {availableYears && availableYears.length > 0 && (
-                    <span> Available years: {availableYears.join(', ')}.</span>
-                  )}
-                </p>
-              </div>
-            </div>
-          </div>
+          <Callout.Root color="amber" variant="outline">
+            <Callout.Text>
+              <span className="font-medium">Note:</span> Data for school year {urlYear} is not
+              available. Showing data for {DEFAULT_SCHOOL_YEAR} instead.
+              {availableYears && availableYears.length > 0 && (
+                <span> Available years: {availableYears.join(', ')}.</span>
+              )}
+            </Callout.Text>
+          </Callout.Root>
         </div>
       )}
 
@@ -604,31 +542,29 @@ export default function Profile() {
           <div className="space-y-12">
             <section id="overview">
               <div>
-                <div className="bg-gray-50 rounded-lg p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="flex justify-between py-2 border-b border-gray-200">
-                      <span className="text-lg font-medium text-gray-900 mb-4">
-                        Total enrollment
-                      </span>
-                      <span className="text-gray-400">Loading...</span>
-                    </div>
-                  </div>
-                </div>
+                <Heading as="h4" size="4" weight="medium" className="mb-4">
+                  Total enrollment
+                </Heading>
+                <span className="text-subtle">Loading...</span>
               </div>
             </section>
             <section id="demographics">
               <div>
-                <h3 className="text-sm font-semibold text-gray-600 mb-6">Demographics</h3>
+                <SectionHeading id="demographics">Demographics</SectionHeading>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  <div className="bg-white border border-gray-200 rounded-lg p-6">
-                    <h4 className="text-lg font-medium text-gray-900 mb-4">By Gender</h4>
-                    <div className="flex flex-col items-center justify-center h-[280px] text-gray-400">
+                  <div className="border border-rule bg-white p-6">
+                    <Heading as="h4" size="4" weight="medium" className="mb-4">
+                      By Gender
+                    </Heading>
+                    <div className="flex flex-col items-center justify-center h-[280px] text-subtle">
                       <div className="animate-pulse">Loading chart...</div>
                     </div>
                   </div>
-                  <div className="lg:col-span-2 bg-white border border-gray-200 rounded-lg p-6">
-                    <h4 className="text-lg font-medium text-gray-900 mb-4">By Race/Ethnicity</h4>
-                    <div className="flex items-center justify-center h-[300px] text-gray-400">
+                  <div className="lg:col-span-2 border border-rule bg-white p-6">
+                    <Heading as="h4" size="4" weight="medium" className="mb-4">
+                      By Race/Ethnicity
+                    </Heading>
+                    <div className="flex items-center justify-center h-[300px] text-subtle">
                       <div className="animate-pulse">Loading chart...</div>
                     </div>
                   </div>
@@ -637,9 +573,9 @@ export default function Profile() {
             </section>
             <section id="data">
               <div>
-                <h3 className="text-sm font-semibold text-gray-600 mb-6">Raw Membership Data</h3>
-                <div className="bg-white border border-gray-200 rounded-lg p-6">
-                  <div className="flex items-center justify-center h-32 text-gray-400">
+                <SectionHeading id="data">Raw Membership Data</SectionHeading>
+                <div className="border border-rule bg-white p-6">
+                  <div className="flex items-center justify-center h-32 text-subtle">
                     <div className="animate-pulse">Loading data...</div>
                   </div>
                 </div>
@@ -647,20 +583,18 @@ export default function Profile() {
             </section>
           </div>
         ) : (dataError && !yearNotAvailable) || directoryError ? (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-red-800 mb-2">Error Loading Data</h3>
-            {dataError && <p className="text-red-700 mb-2">{dataError}</p>}
-            {directoryError && (
-              <p className="text-red-700 mb-2">Directory error: {directoryError}</p>
-            )}
-          </div>
+          <Callout.Root color="red">
+            <Callout.Text weight="bold">Error Loading Data</Callout.Text>
+            {dataError && <Callout.Text>{dataError}</Callout.Text>}
+            {directoryError && <Callout.Text>Directory error: {directoryError}</Callout.Text>}
+          </Callout.Root>
         ) : (
           <div className="space-y-12">
             <section id="overview">{renderOverview()}</section>
             <section id="demographics">{renderDemographics()}</section>
             <section id="lunch">{renderLunch()}</section>
-            <section id="data">{renderRawData()}</section>
             <section id="historical-enrollment">{renderHistoricalEnrollment()}</section>
+            <section id="data">{renderRawData()}</section>
           </div>
         )}
       </main>

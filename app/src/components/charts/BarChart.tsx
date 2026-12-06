@@ -4,16 +4,7 @@ import {scaleLinear, scaleBand} from '@visx/scale';
 import {AxisBottom, AxisLeft} from '@visx/axis';
 import {ParentSize} from '@visx/responsive';
 
-// Default color palette
-const DEFAULT_COLORS = [
-  '#87789c', // American Indian or Alaska Native
-  '#5eab46', // Asian
-  '#ffd400', // Black or African American
-  '#f181b3', // Hispanic/Latino
-  '#f04e23', // Native Hawaiian or Other Pacific Islander
-  '#6b4725', // Two or more races
-  '#2b87c8', // White
-];
+import {SERIES_COLOR} from '../../design-system/charts';
 
 interface BarData {
   label: string;
@@ -71,7 +62,7 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
       return colorMapping[label];
     }
     // Non-stacked bar charts should use a single color
-    return DEFAULT_COLORS[0];
+    return SERIES_COLOR;
   };
 
   // Shorten labels for display

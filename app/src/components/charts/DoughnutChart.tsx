@@ -2,16 +2,8 @@ import {Group} from '@visx/group';
 import {Pie} from '@visx/shape';
 import {ParentSize} from '@visx/responsive';
 
-// Default color palette
-const DEFAULT_COLORS = [
-  '#87789c', // American Indian or Alaska Native
-  '#5eab46', // Asian
-  '#ffd400', // Black or African American
-  '#f181b3', // Hispanic/Latino
-  '#f04e23', // Native Hawaiian or Other Pacific Islander
-  '#6b4725', // Two or more races
-  '#2b87c8', // White
-];
+import {Legend} from '../../design-system';
+import {DEFAULT_COLORS} from '../../design-system/charts';
 
 interface DoughnutData {
   label: string;
@@ -79,22 +71,25 @@ const DoughnutChartInner = ({
               pieValue={d => d.value}
               outerRadius={radius}
               innerRadius={radius - donutThickness}
-              cornerRadius={3}
-              padAngle={0.005}
+              pieSort={null}
+              pieSortValues={null}
             >
-              {pie => {
-                return pie.arcs.map((arc, index) => {
-                  const {label, value} = arc.data;
-                  const [centroidX, centroidY] = pie.path.centroid(arc);
-                  const hasSpaceForLabel = arc.endAngle - arc.startAngle >= 0.1;
-                  const arcPath = pie.path(arc) || '';
-                  const percentage = ((value / total) * 100).toFixed(1);
-
-                  return (
-                    <g key={`arc-${label}`}>
-                      <path d={arcPath} fill={getColor(label, index)} stroke="white" strokeWidth={2} />
-                      {hasSpaceForLabel && (
+              {pie => (
+                <>
+                  {pie.arcs.map(arc => (
+                    <path
+                      key={`arc-${arc.data.label}`}
+                      d={pie.path(arc) || ''}
+                      fill={getColor(arc.data.label, arc.index)}
+                    />
+                  ))}
+                  {pie.arcs
+                    .filter(arc => arc.endAngle - arc.startAngle >= 0.1)
+                    .map(arc => {
+                      const [centroidX, centroidY] = pie.path.centroid(arc);
+                      return (
                         <text
+                          key={`label-${arc.data.label}`}
                           x={centroidX}
                           y={centroidY}
                           dy=".33em"
@@ -104,13 +99,12 @@ const DoughnutChartInner = ({
                           textAnchor="middle"
                           pointerEvents="none"
                         >
-                          {percentage}%
+                          {((arc.data.value / total) * 100).toFixed(1)}%
                         </text>
-                      )}
-                    </g>
-                  );
-                });
-              }}
+                      );
+                    })}
+                </>
+              )}
             </Pie>
             {/* Center total */}
             <text
@@ -140,20 +134,10 @@ const DoughnutChartInner = ({
       </div>
 
       {/* Legend - now part of normal flow */}
-      <div className="flex justify-center mt-4 gap-4 flex-wrap">
-        {filteredData.map(({label}, index) => (
-          <div key={label} className="flex items-center gap-2">
-            <div
-              style={{
-                width: '12px',
-                height: '12px',
-                backgroundColor: getColor(label, index),
-                borderRadius: '2px',
-              }}
-            />
-            <span className="text-sm">{label}</span>
-          </div>
-        ))}
+      <div className="mt-4">
+        <Legend
+          items={filteredData.map(({label}, index) => ({label, color: getColor(label, index)}))}
+        />
       </div>
     </div>
   );
