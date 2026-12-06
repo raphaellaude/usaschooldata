@@ -16,7 +16,9 @@ export const STRIPES: Record<string, [string, string]> = {
 
 export const cssFill = (color: string) => {
   const stripes = STRIPES[color.match(/^url\(#(.+)\)$/)?.[1] ?? ''];
-  return stripes ? `repeating-linear-gradient(${stripes[0]} 0 3px, ${stripes[1]} 3px 6px)` : color;
+  return stripes
+    ? `repeating-linear-gradient(135deg, ${stripes[0]} 0 3px, ${stripes[1]} 3px 6px)`
+    : color;
 };
 
 export const RACE_ETHNICITY_COLORS: Record<string, string> = {
