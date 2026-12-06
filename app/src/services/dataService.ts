@@ -315,12 +315,12 @@ export class DataService {
   }
 
   private historySelect(ncesCode: string, years: string[]): string {
-    return `
-      SELECT * FROM lake.membership
-      WHERE state_leaid = '${ncesCode.substring(0, 2)}'
-        AND starts_with(ncessch, '${ncesCode}')
-        AND school_year IN (${years.map(y => `'${y}'`).join(', ')})
-    `;
+    return [
+      'SELECT * FROM lake.membership',
+      `WHERE state_leaid = '${ncesCode.substring(0, 2)}'`,
+      `  AND starts_with(ncessch, '${ncesCode}')`,
+      `  AND school_year IN (${years.map(y => `'${y}'`).join(', ')})`,
+    ].join('\n');
   }
 
   loadMembershipHistory(ncesCode: string, years: string[]): Promise<boolean> {
@@ -352,7 +352,7 @@ export class DataService {
     years: string[]
   ): Promise<QueryResult<{school_year: string; total_enrollment: number}>> {
     try {
-      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS ${this.historySelect(ncesCode, years)}`;
+      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS\n${this.historySelect(ncesCode, years)}`;
       // Query total enrollment by year
       const query = `
         SELECT
@@ -400,7 +400,7 @@ export class DataService {
     }>
   > {
     try {
-      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS ${this.historySelect(ncesCode, years)}`;
+      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS\n${this.historySelect(ncesCode, years)}`;
       // Query enrollment by year and race/ethnicity using CASE WHEN
       // This ensures we get a value for every race/ethnicity category in every year
       const query = `
@@ -462,7 +462,7 @@ export class DataService {
     years: string[]
   ): Promise<QueryResult<{school_year: string; male: number; female: number}>> {
     try {
-      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS ${this.historySelect(ncesCode, years)}`;
+      const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS\n${this.historySelect(ncesCode, years)}`;
       // Query enrollment by year and sex using CASE WHEN
       // This ensures we get a value for both Male and Female in every year
       const query = `
