@@ -12,17 +12,20 @@ export interface HistoricalEnrollmentData {
     black: number;
     hispanic: number;
     asian: number;
+    asian_pacific_islander: number;
     native_american: number;
     pacific_islander: number;
     multiracial: number;
+    not_reported: number;
   }[];
-  bySex: {school_year: string; male: number; female: number}[];
+  bySex: {school_year: string; male: number; female: number; not_reported: number}[];
   frlByYear: FrlYear[];
   sql: Record<BreakdownType, string>;
   schoolYears: string[];
   yearRange: [string, string] | null;
   setYearRange: (range: [string, string]) => void;
   isLoading: boolean;
+  isFetching: boolean;
   error: string | null;
   isTableReady: boolean;
 }
@@ -47,12 +50,16 @@ export function useHistoricalEnrollment(
       black: number;
       hispanic: number;
       asian: number;
+      asian_pacific_islander: number;
       native_american: number;
       pacific_islander: number;
       multiracial: number;
+      not_reported: number;
     }[]
   >([]);
-  const [bySex, setBySex] = useState<{school_year: string; male: number; female: number}[]>([]);
+  const [bySex, setBySex] = useState<
+    {school_year: string; male: number; female: number; not_reported: number}[]
+  >([]);
   const [frlByYear, setFrlByYear] = useState<FrlYear[]>([]);
   const [sql, setSQL] = useState<Record<BreakdownType, string>>({
     none: '',
@@ -65,6 +72,7 @@ export function useHistoricalEnrollment(
   const [yearRange, setYearRange] = useState<[string, string] | null>(null);
   const [readyFor, setReadyFor] = useState<string | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [isFetching, setIsFetching] = useState(false);
   const {isInitialized, error: dbError} = useDuckDB();
   const ready = readyFor === ncesCode && isInitialized && !dbError;
 
@@ -110,6 +118,7 @@ export function useHistoricalEnrollment(
   useEffect(() => {
     if (!ready || !yearRange) return;
     let cancelled = false;
+    setIsFetching(true);
     const timer = setTimeout(
       async () => {
         setError(null);
@@ -133,8 +142,10 @@ export function useHistoricalEnrollment(
           }));
           setError(null);
           setLoadedFor(ncesCode);
+          setIsFetching(false);
         } catch (err) {
           if (cancelled) return;
+          setIsFetching(false);
           setError(
             err instanceof Error ? err.message : 'Failed to load historical enrollment data'
           );
@@ -162,6 +173,7 @@ export function useHistoricalEnrollment(
     yearRange,
     setYearRange,
     isLoading,
+    isFetching,
     error: dbError ? `Database error: ${dbError}` : error,
     isTableReady,
   };

@@ -394,9 +394,11 @@ export class DataService {
       black: number;
       hispanic: number;
       asian: number;
+      asian_pacific_islander: number;
       native_american: number;
       pacific_islander: number;
       multiracial: number;
+      not_reported: number;
     }>
   > {
     try {
@@ -408,11 +410,16 @@ export class DataService {
           school_year,
           SUM(CASE WHEN race_ethnicity = 'American Indian or Alaska Native' THEN student_count ELSE 0 END) as native_american,
           SUM(CASE WHEN race_ethnicity = 'Asian' THEN student_count ELSE 0 END) as asian,
+          SUM(CASE WHEN race_ethnicity = 'Asian or Pacific Islander' THEN student_count ELSE 0 END) as asian_pacific_islander,
           SUM(CASE WHEN race_ethnicity = 'Black or African American' THEN student_count ELSE 0 END) as black,
           SUM(CASE WHEN race_ethnicity = 'Hispanic/Latino' THEN student_count ELSE 0 END) as hispanic,
           SUM(CASE WHEN race_ethnicity = 'Native Hawaiian or Other Pacific Islander' THEN student_count ELSE 0 END) as pacific_islander,
           SUM(CASE WHEN race_ethnicity = 'Two or more races' THEN student_count ELSE 0 END) as multiracial,
-          SUM(CASE WHEN race_ethnicity = 'White' THEN student_count ELSE 0 END) as white
+          SUM(CASE WHEN race_ethnicity = 'White' THEN student_count ELSE 0 END) as white,
+          GREATEST(0,
+            SUM(CASE WHEN grade <> 'All grades' THEN student_count ELSE 0 END)
+            - SUM(CASE WHEN race_ethnicity <> 'All races/ethnicities' THEN student_count ELSE 0 END)
+          ) as not_reported
         FROM membership_${ncesCode}_historical
         WHERE school_year IN (${years.map(y => `'${y}'`).join(', ')})
         GROUP BY school_year
@@ -427,9 +434,11 @@ export class DataService {
         black: number;
         hispanic: number;
         asian: number;
+        asian_pacific_islander: number;
         native_american: number;
         pacific_islander: number;
         multiracial: number;
+        not_reported: number;
       }[] = [];
       for (let i = 0; i < table.numRows; i++) {
         result.push({
@@ -438,9 +447,11 @@ export class DataService {
           black: duckDBService.getScalarValue(table, i, 'black'),
           hispanic: duckDBService.getScalarValue(table, i, 'hispanic'),
           asian: duckDBService.getScalarValue(table, i, 'asian'),
+          asian_pacific_islander: duckDBService.getScalarValue(table, i, 'asian_pacific_islander'),
           native_american: duckDBService.getScalarValue(table, i, 'native_american'),
           pacific_islander: duckDBService.getScalarValue(table, i, 'pacific_islander'),
           multiracial: duckDBService.getScalarValue(table, i, 'multiracial'),
+          not_reported: duckDBService.getScalarValue(table, i, 'not_reported'),
         });
       }
       return {rows: result, sql: standaloneSQL(createTableQuery, query)};
@@ -460,7 +471,9 @@ export class DataService {
   async getHistoricalEnrollmentBySex(
     ncesCode: string,
     years: string[]
-  ): Promise<QueryResult<{school_year: string; male: number; female: number}>> {
+  ): Promise<
+    QueryResult<{school_year: string; male: number; female: number; not_reported: number}>
+  > {
     try {
       const createTableQuery = `CREATE OR REPLACE TABLE membership_${ncesCode}_historical AS\n${this.historySelect(ncesCode, years)}`;
       // Query enrollment by year and sex using CASE WHEN
@@ -469,7 +482,11 @@ export class DataService {
         SELECT
           school_year,
           SUM(CASE WHEN sex = 'Male' THEN student_count ELSE 0 END) as male,
-          SUM(CASE WHEN sex = 'Female' THEN student_count ELSE 0 END) as female
+          SUM(CASE WHEN sex = 'Female' THEN student_count ELSE 0 END) as female,
+          GREATEST(0,
+            SUM(CASE WHEN grade <> 'All grades' THEN student_count ELSE 0 END)
+            - SUM(CASE WHEN sex IN ('Male', 'Female') THEN student_count ELSE 0 END)
+          ) as not_reported
         FROM membership_${ncesCode}_historical
         WHERE school_year IN (${years.map(y => `'${y}'`).join(', ')})
         GROUP BY school_year
@@ -478,12 +495,14 @@ export class DataService {
 
       const table = await duckDBService.query(query);
 
-      const result: {school_year: string; male: number; female: number}[] = [];
+      const result: {school_year: string; male: number; female: number; not_reported: number}[] =
+        [];
       for (let i = 0; i < table.numRows; i++) {
         result.push({
           school_year: duckDBService.getScalarValue(table, i, 'school_year'),
           male: duckDBService.getScalarValue(table, i, 'male'),
           female: duckDBService.getScalarValue(table, i, 'female'),
+          not_reported: duckDBService.getScalarValue(table, i, 'not_reported'),
         });
       }
       return {rows: result, sql: standaloneSQL(createTableQuery, query)};

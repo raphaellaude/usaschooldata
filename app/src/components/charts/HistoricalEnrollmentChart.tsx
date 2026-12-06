@@ -6,6 +6,7 @@ import {AxisBottom, AxisLeft} from '@visx/axis';
 import {LegendOrdinal} from '@visx/legend';
 import {ParentSize} from '@visx/responsive';
 import CopyableWrapper from '../CopyableWrapper';
+import Loading from '../Loading';
 import type {BreakdownType, HistoricalEnrollmentData} from '../../hooks/useHistoricalEnrollment';
 import {FRL_COLORS} from '../../constants';
 
@@ -20,11 +21,13 @@ interface HistoricalEnrollmentChartProps {
 const RACE_ETHNICITY_ORDER = [
   'American Indian or Alaska Native',
   'Asian',
+  'Asian or Pacific Islander',
   'Black or African American',
   'Hispanic/Latino',
   'Native Hawaiian or Other Pacific Islander',
   'Two or more races',
   'White',
+  'Not reported',
 ];
 
 // Default color palette (based on historical race/ethnicity colors)
@@ -42,11 +45,13 @@ const DEFAULT_COLORS = [
 const RACE_ETHNICITY_COLORS: Record<string, string> = {
   'American Indian or Alaska Native': '#87789c',
   Asian: '#5eab46',
+  'Asian or Pacific Islander': '#9bcf3c',
   'Black or African American': '#ffd400',
   'Hispanic/Latino': '#f181b3',
   'Native Hawaiian or Other Pacific Islander': '#f04e23',
   'Two or more races': '#6b4725',
   White: '#2b87c8',
+  'Not reported': '#9ca3af',
 };
 
 interface StackedDataPoint {
@@ -81,7 +86,7 @@ const HistoricalEnrollmentChartInner = ({
     };
   }, [allHistoricalData]);
 
-  const margin = {top: 20, right: 0, bottom: 80, left: 50};
+  const margin = {top: 20, right: 0, bottom: 80, left: 64};
   const innerWidth = width - margin.left - margin.right;
 
   // Transform data based on current breakdown type
@@ -114,11 +119,13 @@ const HistoricalEnrollmentChartInner = ({
         year: d.school_year,
         'American Indian or Alaska Native': d.native_american,
         Asian: d.asian,
+        'Asian or Pacific Islander': d.asian_pacific_islander,
         'Black or African American': d.black,
         'Hispanic/Latino': d.hispanic,
         'Native Hawaiian or Other Pacific Islander': d.pacific_islander,
         'Two or more races': d.multiracial,
         White: d.white,
+        'Not reported': d.not_reported,
       }));
       keys = RACE_ETHNICITY_ORDER;
       colors = RACE_ETHNICITY_COLORS;
@@ -127,9 +134,14 @@ const HistoricalEnrollmentChartInner = ({
         year: d.school_year,
         Male: d.male,
         Female: d.female,
+        'Not reported': d.not_reported,
       }));
-      keys = ['Male', 'Female'];
-      colors = {Male: DEFAULT_COLORS[0], Female: DEFAULT_COLORS[1]};
+      keys = ['Male', 'Female', 'Not reported'];
+      colors = {
+        Male: DEFAULT_COLORS[0],
+        Female: DEFAULT_COLORS[1],
+        'Not reported': RACE_ETHNICITY_COLORS['Not reported'],
+      };
     } else {
       const frlByYear = new Map(historicalData.frlByYear.map(d => [d.school_year, d]));
       keys = Object.keys(FRL_COLORS);
@@ -182,28 +194,20 @@ const HistoricalEnrollmentChartInner = ({
     padding: 0.2,
   });
   const narrowBars = xScale.step() < 48;
-  if (narrowBars && breakdownType === 'none') {
-    margin.top = 50;
-  }
   const innerHeight = height - margin.top - margin.bottom;
 
-  const maxValue = useMemo(() => {
-    if (breakdownType === 'none') {
-      return Math.max(...(chartData as SimpleBarData[]).map(d => d.total || 0));
-    } else if (isPercentStacked) {
-      return 100;
-    } else {
-      // Calculate stack totals
-      return Math.max(
-        ...(chartData as StackedDataPoint[]).map(d => {
-          return demographicKeys.reduce((sum, key) => {
-            const value = d[key];
-            return sum + (typeof value === 'number' ? value : 0);
-          }, 0);
-        })
-      );
-    }
-  }, [chartData, breakdownType, isPercentStacked, demographicKeys]);
+  const maxEnrollment = useMemo(() => {
+    const sum = (d: object) =>
+      Object.values(d).reduce((acc, v) => acc + (typeof v === 'number' ? v : 0), 0);
+    return Math.max(
+      0,
+      ...historicalData.byYear.map(d => d.total_enrollment || 0),
+      ...historicalData.byRaceEthnicity.map(sum),
+      ...historicalData.bySex.map(sum),
+      ...historicalData.frlByYear.map(d => d.eligible ?? 0)
+    );
+  }, [historicalData]);
+  const maxValue = isPercentStacked && breakdownType !== 'none' ? 100 : maxEnrollment;
 
   const yScale = scaleLinear({
     domain: [0, maxValue || 1],
@@ -248,6 +252,7 @@ const HistoricalEnrollmentChartInner = ({
             schoolYears={historicalData.schoolYears}
             yearRange={historicalData.yearRange}
             setYearRange={historicalData.setYearRange}
+            isFetching={historicalData.isFetching}
           />
         </div>
         <div
@@ -277,6 +282,7 @@ const HistoricalEnrollmentChartInner = ({
           schoolYears={historicalData.schoolYears}
           yearRange={historicalData.yearRange}
           setYearRange={historicalData.setYearRange}
+          isFetching={historicalData.isFetching}
         />
       </div>
 
@@ -297,6 +303,10 @@ const HistoricalEnrollmentChartInner = ({
                     const barHeight = Math.max(0, innerHeight - yScale(d.total || 0));
                     const barX = xScale(d.year) || 0;
                     const barY = yScale(d.total || 0);
+                    const label = (d.total || 0).toLocaleString();
+                    const labelY = narrowBars ? barY + 6 : barY - 5;
+                    const showLabel =
+                      d.total > 0 && (!narrowBars || barHeight > label.length * 8 + 12);
 
                     return (
                       <Group key={d.year}>
@@ -308,22 +318,23 @@ const HistoricalEnrollmentChartInner = ({
                           fill={DEFAULT_COLORS[0]}
                         />
                         {/* Value label */}
-                        {d.total > 0 && (
+                        {showLabel && (
                           <text
                             x={barX + barWidth / 2}
-                            y={barY - 5}
-                            textAnchor={narrowBars ? 'start' : 'middle'}
+                            y={labelY}
+                            textAnchor={narrowBars ? 'end' : 'middle'}
                             dominantBaseline={narrowBars ? 'middle' : 'auto'}
                             transform={
                               narrowBars
-                                ? `rotate(-90 ${barX + barWidth / 2} ${barY - 5})`
+                                ? `rotate(-90 ${barX + barWidth / 2} ${labelY})`
                                 : undefined
                             }
-                            fontSize={14}
+                            fontSize={narrowBars ? 12 : 14}
                             fontWeight={d.year === currentYear ? 'bold' : 'normal'}
-                            fill="#333"
+                            fill={narrowBars ? 'white' : '#333'}
+                            pointerEvents="none"
                           >
-                            {d.total.toLocaleString()}
+                            {label}
                           </text>
                         )}
                       </Group>
@@ -417,7 +428,7 @@ const HistoricalEnrollmentChartInner = ({
                       return `${value}%`;
                     }
                     return Number(value).toLocaleString(undefined, {
-                      notation: maxValue >= 100000 ? 'compact' : 'standard',
+                      notation: yScale.domain()[1] >= 100000 ? 'compact' : 'standard',
                     });
                   }}
                 />
@@ -491,6 +502,7 @@ interface ControlButtonsProps {
   schoolYears: string[];
   yearRange: [string, string] | null;
   setYearRange: (range: [string, string]) => void;
+  isFetching: boolean;
 }
 
 const ControlButtons = ({
@@ -501,6 +513,7 @@ const ControlButtons = ({
   schoolYears,
   yearRange,
   setYearRange,
+  isFetching,
 }: ControlButtonsProps) => {
   const buttonClass = (isActive: boolean) =>
     `px-3 py-1.5 text-sm rounded border transition-colors ${
@@ -538,27 +551,27 @@ const ControlButtons = ({
         </button>
       </div>
 
-      {/* Show 100% stacked toggle only when breakdown is active */}
-      {breakdownType !== 'none' && (
-        <div className="flex items-center gap-2 ml-4">
-          <input
-            type="checkbox"
-            id="percent-stacked"
-            checked={isPercentStacked}
-            onChange={e => setIsPercentStacked(e.target.checked)}
-            className="w-4 h-4 rounded border-gray-300 text-gray-800 focus:ring-gray-500"
-          />
-          <label htmlFor="percent-stacked" className="text-sm text-gray-700 cursor-pointer">
-            Show as 100% stacked
-          </label>
-        </div>
-      )}
+      <div
+        className={`flex items-center gap-2 ml-4 ${breakdownType === 'none' ? 'invisible' : ''}`}
+      >
+        <input
+          type="checkbox"
+          id="percent-stacked"
+          checked={isPercentStacked}
+          onChange={e => setIsPercentStacked(e.target.checked)}
+          className="w-4 h-4 rounded border-gray-300 text-gray-800 focus:ring-gray-500"
+        />
+        <label htmlFor="percent-stacked" className="text-sm text-gray-700 cursor-pointer">
+          Show as 100% stacked
+        </label>
+      </div>
 
       {yearRange && schoolYears.length > 1 && (
         <YearRangeSlider
           schoolYears={schoolYears}
           yearRange={yearRange}
           setYearRange={setYearRange}
+          isFetching={isFetching}
         />
       )}
     </>
@@ -580,10 +593,12 @@ const YearRangeSlider = ({
   schoolYears,
   yearRange,
   setYearRange,
+  isFetching,
 }: {
   schoolYears: string[];
   yearRange: [string, string];
   setYearRange: (range: [string, string]) => void;
+  isFetching: boolean;
 }) => {
   const last = schoolYears.length - 1;
   const lo = Math.max(0, schoolYears.indexOf(yearRange[0]));
@@ -592,6 +607,7 @@ const YearRangeSlider = ({
 
   return (
     <div className="flex items-center gap-3 text-sm text-gray-700 ml-auto">
+      <Loading className={isFetching ? '' : 'invisible'} />
       <span className="tabular-nums">{shortYear(schoolYears[lo])}</span>
       <div className="relative h-4 w-56">
         <div className="absolute inset-x-2 top-1/2 h-1 -translate-y-1/2 rounded bg-gray-200">
