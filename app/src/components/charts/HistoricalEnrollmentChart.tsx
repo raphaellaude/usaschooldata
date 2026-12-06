@@ -6,7 +6,8 @@ import {AxisBottom, AxisLeft} from '@visx/axis';
 import {LegendOrdinal} from '@visx/legend';
 import {ParentSize} from '@visx/responsive';
 import CopyableWrapper from '../CopyableWrapper';
-import type {HistoricalEnrollmentData} from '../../hooks/useHistoricalEnrollment';
+import type {BreakdownType, HistoricalEnrollmentData} from '../../hooks/useHistoricalEnrollment';
+import {FRL_COLORS} from '../../constants';
 
 interface HistoricalEnrollmentChartProps {
   historicalData: HistoricalEnrollmentData;
@@ -14,8 +15,6 @@ interface HistoricalEnrollmentChartProps {
   width?: number;
   height?: number;
 }
-
-type BreakdownType = 'none' | 'race_ethnicity' | 'sex';
 
 // Define the canonical order for race/ethnicity categories (matching Profile.tsx)
 const RACE_ETHNICITY_ORDER = [
@@ -92,9 +91,13 @@ const HistoricalEnrollmentChartInner = ({
           range: [],
         }),
       };
-    } else if (breakdownType === 'race_ethnicity') {
-      // Transform the wide-format data into chart format
-      const data: StackedDataPoint[] = historicalData.byRaceEthnicity.map(d => ({
+    }
+
+    let data: StackedDataPoint[];
+    let keys: string[];
+    let colors: Record<string, string>;
+    if (breakdownType === 'race_ethnicity') {
+      data = historicalData.byRaceEthnicity.map(d => ({
         year: d.school_year,
         'American Indian or Alaska Native': d.native_american,
         Asian: d.asian,
@@ -104,64 +107,59 @@ const HistoricalEnrollmentChartInner = ({
         'Two or more races': d.multiracial,
         White: d.white,
       }));
-
-      // Use the canonical race/ethnicity order (matching Profile.tsx)
-      // Only include categories that have data
-      const keys = RACE_ETHNICITY_ORDER.filter(cat => data.some(d => (d[cat] as number) > 0));
-
-      // If using percent stacked, normalize the data
-      if (isPercentStacked) {
-        data.forEach(d => {
-          const total = keys.reduce((sum, key) => sum + ((d[key] as number) || 0), 0);
-          if (total > 0) {
-            keys.forEach(key => {
-              const value = d[key] as number | undefined;
-              d[key] = ((value || 0) / total) * 100;
-            });
-          }
-        });
-      }
-
-      return {
-        chartData: data,
-        demographicKeys: keys,
-        colorScale: scaleOrdinal<string, string>({
-          domain: keys,
-          range: keys.map(k => RACE_ETHNICITY_COLORS[k] || DEFAULT_COLORS[0]),
-        }),
-      };
-    } else {
-      // Sex breakdown - transform the wide-format data into chart format
-      const data: StackedDataPoint[] = historicalData.bySex.map(d => ({
+      keys = RACE_ETHNICITY_ORDER;
+      colors = RACE_ETHNICITY_COLORS;
+    } else if (breakdownType === 'sex') {
+      data = historicalData.bySex.map(d => ({
         year: d.school_year,
         Male: d.male,
         Female: d.female,
       }));
-
-      const keys = ['Male', 'Female'].filter(cat => data.some(d => (d[cat] as number) > 0));
-
-      // If using percent stacked, normalize the data
-      if (isPercentStacked) {
-        data.forEach(d => {
-          const total = keys.reduce((sum, key) => sum + ((d[key] as number) || 0), 0);
-          if (total > 0) {
-            keys.forEach(key => {
-              const value = d[key] as number | undefined;
-              d[key] = ((value || 0) / total) * 100;
-            });
-          }
-        });
-      }
-
-      return {
-        chartData: data,
-        demographicKeys: keys,
-        colorScale: scaleOrdinal<string, string>({
-          domain: keys,
-          range: keys.map((_, i) => DEFAULT_COLORS[i % DEFAULT_COLORS.length]),
-        }),
-      };
+      keys = ['Male', 'Female'];
+      colors = {Male: DEFAULT_COLORS[0], Female: DEFAULT_COLORS[1]};
+    } else {
+      const frlByYear = new Map(historicalData.frlByYear.map(d => [d.school_year, d]));
+      keys = Object.keys(FRL_COLORS);
+      colors = FRL_COLORS;
+      data = historicalData.byYear.map(d => {
+        const frl = frlByYear.get(d.school_year);
+        const row: StackedDataPoint = {year: d.school_year};
+        keys.forEach(key => (row[key] = 0));
+        if (frl?.eligible == null) {
+          row['Not reported'] = d.total_enrollment;
+        } else {
+          row['Free lunch'] = frl.free_lunch ?? 0;
+          row['Reduced-price lunch'] = frl.reduced_price_lunch ?? 0;
+          row['Free or reduced-price, not split'] = frl.free_or_reduced_not_split ?? 0;
+          row['Other students'] = Math.max(0, d.total_enrollment - frl.eligible);
+        }
+        return row;
+      });
     }
+
+    // Only include categories that have data
+    keys = keys.filter(cat => data.some(d => (d[cat] as number) > 0));
+
+    if (isPercentStacked) {
+      data.forEach(d => {
+        const total = keys.reduce((sum, key) => sum + ((d[key] as number) || 0), 0);
+        if (total > 0) {
+          keys.forEach(key => {
+            const value = d[key] as number | undefined;
+            d[key] = ((value || 0) / total) * 100;
+          });
+        }
+      });
+    }
+
+    return {
+      chartData: data,
+      demographicKeys: keys,
+      colorScale: scaleOrdinal<string, string>({
+        domain: keys,
+        range: keys.map(k => colors[k] || DEFAULT_COLORS[0]),
+      }),
+    };
   }, [historicalData, breakdownType, isPercentStacked]);
 
   if (chartData.length === 0) {
@@ -232,8 +230,10 @@ const HistoricalEnrollmentChartInner = ({
       return historicalData.byYear;
     } else if (breakdownType === 'race_ethnicity') {
       return historicalData.byRaceEthnicity;
-    } else {
+    } else if (breakdownType === 'sex') {
       return historicalData.bySex;
+    } else {
+      return historicalData.frlByYear;
     }
   }, [breakdownType, historicalData]);
 
@@ -242,8 +242,10 @@ const HistoricalEnrollmentChartInner = ({
       return 'historical-enrollment';
     } else if (breakdownType === 'race_ethnicity') {
       return 'historical-enrollment-by-race-ethnicity';
-    } else {
+    } else if (breakdownType === 'sex') {
       return 'historical-enrollment-by-sex';
+    } else {
+      return 'historical-lunch-eligibility';
     }
   }, [breakdownType]);
 
@@ -502,6 +504,12 @@ const ControlButtons = ({
           onClick={() => setBreakdownType('sex')}
         >
           By Gender
+        </button>
+        <button
+          className={buttonClass(breakdownType === 'frl')}
+          onClick={() => setBreakdownType('frl')}
+        >
+          By Lunch Eligibility
         </button>
       </div>
 
