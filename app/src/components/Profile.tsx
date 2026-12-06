@@ -144,13 +144,6 @@ export default function Profile() {
               </div>
             </div>
 
-            {entityType === 'district' && (
-              <div className="text-center py-4 bg-white border border-gray-200 rounded-lg">
-                <div className="font-medium text-gray-700">Number of Schools</div>
-                <div className="text-gray-900">{(summary as any)?.schoolCount || 'N/A'}</div>
-              </div>
-            )}
-
             {entityType === 'school' && gradeChartData.length > 0 && (
               <CopyableWrapper
                 data={gradeChartData}
@@ -530,6 +523,9 @@ export default function Profile() {
                 </a>
               </span>
               <span>School Year: {year}</span>
+              {summary && 'schoolCount' in summary && (
+                <span>Number of Schools: {summary.schoolCount.toLocaleString()}</span>
+              )}
               {entityType === 'school' && (
                 <span>
                   District:{' '}
@@ -616,12 +612,6 @@ export default function Profile() {
                       </span>
                       <span className="text-gray-400">Loading...</span>
                     </div>
-                    {entityType === 'district' && (
-                      <div className="flex justify-between py-2 border-b border-gray-200">
-                        <span className="font-medium text-gray-700">Number of Schools:</span>
-                        <span className="text-gray-400">Loading...</span>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
