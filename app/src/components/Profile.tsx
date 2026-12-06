@@ -13,7 +13,7 @@ import GradeBand from './GradeBand';
 import {DEFAULT_SCHOOL_YEAR} from '../constants';
 import {Link1Icon, ExternalLinkIcon} from '@radix-ui/react-icons';
 import {Callout, Heading, Link, SectionHeading, Text} from '../design-system';
-import {FRL_COLORS} from '../design-system/charts';
+import {FRL_COLORS, SEX_COLORS} from '../design-system/charts';
 
 const SchoolMap = React.lazy(() => import('./SchoolMap'));
 
@@ -214,7 +214,7 @@ export default function Profile() {
                 Sex
               </Heading>
               <div className="flex flex-col">
-                <DoughnutChart data={sexData} width={280} height={240} />
+                <DoughnutChart data={sexData} width={280} height={240} colorMapping={SEX_COLORS} />
               </div>
             </div>
           </CopyableWrapper>

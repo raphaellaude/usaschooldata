@@ -8,6 +8,8 @@ export const DEFAULT_COLORS = [
   '#2b87c8', // White
 ];
 
+export const SERIES_COLOR = '#374151';
+
 export const RACE_ETHNICITY_COLORS: Record<string, string> = {
   'American Indian or Alaska Native': '#87789c',
   Asian: '#5eab46',

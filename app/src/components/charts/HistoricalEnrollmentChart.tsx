@@ -9,9 +9,9 @@ import Loading from '../Loading';
 import type {BreakdownType, HistoricalEnrollmentData} from '../../hooks/useHistoricalEnrollment';
 import {Checkbox, Legend, SegmentedControl, Select, Slider, Text} from '../../design-system';
 import {
-  DEFAULT_COLORS,
   FRL_COLORS,
   RACE_ETHNICITY_COLORS,
+  SERIES_COLOR,
   SEX_COLORS,
 } from '../../design-system/charts';
 
@@ -159,7 +159,7 @@ const HistoricalEnrollmentChartInner = ({
       demographicKeys: keys,
       colorScale: scaleOrdinal<string, string>({
         domain: keys,
-        range: keys.map(k => colors[k] || DEFAULT_COLORS[0]),
+        range: keys.map(k => colors[k] || SERIES_COLOR),
       }),
     };
   }, [historicalData, breakdownType, isPercentStacked]);
@@ -292,7 +292,7 @@ const HistoricalEnrollmentChartInner = ({
                           y={barY}
                           width={barWidth}
                           height={barHeight}
-                          fill={DEFAULT_COLORS[0]}
+                          fill={SERIES_COLOR}
                         />
                         {/* Value label */}
                         {showLabel && (

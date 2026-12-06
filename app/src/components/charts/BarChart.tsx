@@ -4,7 +4,7 @@ import {scaleLinear, scaleBand} from '@visx/scale';
 import {AxisBottom, AxisLeft} from '@visx/axis';
 import {ParentSize} from '@visx/responsive';
 
-import {DEFAULT_COLORS} from '../../design-system/charts';
+import {SERIES_COLOR} from '../../design-system/charts';
 
 interface BarData {
   label: string;
@@ -62,7 +62,7 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
       return colorMapping[label];
     }
     // Non-stacked bar charts should use a single color
-    return DEFAULT_COLORS[0];
+    return SERIES_COLOR;
   };
 
   // Shorten labels for display
