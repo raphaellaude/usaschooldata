@@ -305,9 +305,9 @@ export default function Home() {
                 }
                 className="px-2 py-1.5 border border-gray-300 rounded-md text-sm"
               >
-                <option value="">Charter</option>
+                <option value="">All schools</option>
+                <option value="No">Regular schools</option>
                 <option value="Yes">Charter schools</option>
-                <option value="No">Non-charter schools</option>
               </select>
             </div>
 
