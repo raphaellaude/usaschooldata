@@ -311,7 +311,7 @@ export class DataService {
       const query = `
         SELECT
           school_year,
-          SUM(student_count) as total_enrollment
+          SUM(student_count) FILTER (grade <> 'All grades') as total_enrollment
         FROM membership_${ncesCode}_historical
         GROUP BY school_year
         ORDER BY school_year ASC
@@ -482,6 +482,7 @@ export class DataService {
               ELSE 99
             END as grade_order
           FROM school_membership_${schoolCode}
+          WHERE grade <> 'All grades'
           GROUP BY grade
         )
         SELECT grade, student_count
@@ -521,7 +522,7 @@ export class DataService {
       const summaryQuery = `
         SELECT
           -- Basic stats
-          SUM(student_count) as total_enrollment,
+          SUM(student_count) FILTER (grade <> 'All grades') as total_enrollment,
           MIN(school_year) as earliest_year,
           MAX(school_year) as latest_year,
           SUM(CASE WHEN race_ethnicity = 'White' THEN student_count ELSE 0 END) as white_count,
@@ -596,7 +597,7 @@ export class DataService {
       // Get all summary stats from the in-memory table
       const summaryQuery = `
         SELECT
-          SUM(student_count) as total_enrollment,
+          SUM(student_count) FILTER (grade <> 'All grades') as total_enrollment,
           MIN(school_year) as earliest_year,
           MAX(school_year) as latest_year,
           COUNT(DISTINCT ncessch) as school_count,
