@@ -8,12 +8,21 @@ export const DEFAULT_COLORS = [
   '#2b87c8', // White
 ];
 
-export const SERIES_COLOR = '#374151';
+export const SERIES_COLOR = '#404040';
+
+export const STRIPES: Record<string, [string, string]> = {
+  'stripes-api': ['#5eab46', '#f04e23'],
+};
+
+export const cssFill = (color: string) => {
+  const stripes = STRIPES[color.match(/^url\(#(.+)\)$/)?.[1] ?? ''];
+  return stripes ? `repeating-linear-gradient(${stripes[0]} 0 3px, ${stripes[1]} 3px 6px)` : color;
+};
 
 export const RACE_ETHNICITY_COLORS: Record<string, string> = {
   'American Indian or Alaska Native': '#87789c',
   Asian: '#5eab46',
-  'Asian or Pacific Islander': '#9bcf3c',
+  'Asian or Pacific Islander': 'url(#stripes-api)',
   'Black or African American': '#ffd400',
   'Hispanic/Latino': '#f181b3',
   'Native Hawaiian or Other Pacific Islander': '#f04e23',

@@ -270,14 +270,6 @@ export default function Profile() {
                   ? `${Math.round((frl.eligible / totalEnrollment) * 100)}%`
                   : frl.eligible.toLocaleString()}
               </div>
-              <p className="mt-2 text-muted">
-                {frl.eligible.toLocaleString()} students eligible for free or reduced-price lunch
-              </p>
-              {frl.direct_certification != null && (
-                <p className="mt-2 text-muted">
-                  {frl.direct_certification.toLocaleString()} students directly certified
-                </p>
-              )}
             </div>
             <CopyableWrapper
               data={lunchData}
@@ -343,7 +335,7 @@ export default function Profile() {
                   </thead>
                   <tbody>
                     {membershipData.slice(0, 100).map((row, index) => (
-                      <tr key={index} className="border-b border-hairline">
+                      <tr key={index} className="border-b border-rule">
                         <td className="px-3 py-2 text-ink">{row.school_year}</td>
                         <td className="px-3 py-2 text-ink">{row.grade}</td>
                         <td className="px-3 py-2 text-ink">{row.race_ethnicity}</td>
@@ -518,11 +510,11 @@ export default function Profile() {
               <Link href="#lunch" size="2">
                 &rarr; Lunch Eligibility
               </Link>
-              <Link href="#data" size="2">
-                &rarr; Raw Data
-              </Link>
               <Link href="#historical-enrollment" size="2">
                 &rarr; Historical Enrollment
+              </Link>
+              <Link href="#data" size="2">
+                &rarr; Raw Data
               </Link>
             </nav>
           </div>
@@ -601,8 +593,8 @@ export default function Profile() {
             <section id="overview">{renderOverview()}</section>
             <section id="demographics">{renderDemographics()}</section>
             <section id="lunch">{renderLunch()}</section>
-            <section id="data">{renderRawData()}</section>
             <section id="historical-enrollment">{renderHistoricalEnrollment()}</section>
+            <section id="data">{renderRawData()}</section>
           </div>
         )}
       </main>

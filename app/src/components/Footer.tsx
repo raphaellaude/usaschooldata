@@ -28,12 +28,12 @@ export default function Footer() {
           <p>
             USA School Data is a free, open-source project for navigating and visualizing NCES
             Common Core of Data (CCD) school enrollment data. Enrollment data is available for
-            school years 2014-15 through 2024-25.
+            school years 1986-87 through 2024-25.
           </p>
         </div>
 
         {/* Data Source Attribution */}
-        <div className="mt-4 pt-4 border-t border-hairline text-left text-sm text-muted">
+        <div className="mt-4 pt-4 border-t border-rule text-left text-sm text-muted">
           <p>
             <span className="font-medium">Data Source:</span>{' '}
             <Link

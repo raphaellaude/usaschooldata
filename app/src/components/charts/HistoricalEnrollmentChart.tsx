@@ -12,6 +12,7 @@ import {
   FRL_COLORS,
   RACE_ETHNICITY_COLORS,
   SERIES_COLOR,
+  STRIPES,
   SEX_COLORS,
 } from '../../design-system/charts';
 
@@ -272,6 +273,14 @@ const HistoricalEnrollmentChartInner = ({
           {/* Chart */}
           <div style={{minHeight: '500px'}}>
             <svg width={width} height={height}>
+              <defs>
+                {Object.entries(STRIPES).map(([id, [first, second]]) => (
+                  <pattern key={id} id={id} width={6} height={6} patternUnits="userSpaceOnUse">
+                    <rect width={6} height={3} fill={first} />
+                    <rect y={3} width={6} height={3} fill={second} />
+                  </pattern>
+                ))}
+              </defs>
               <Group top={margin.top} left={margin.left}>
                 {breakdownType === 'none' ? (
                   // Simple bars for default view

@@ -20,11 +20,11 @@ body {
   --color-rule: var(--rule);
   --color-muted: #4b5563;
   --color-subtle: #9ca3af;
-  --color-hairline: #e5e7eb;
   --color-wash: #f3f4f6;
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
   --color-success: var(--success);
+  --color-series: var(--series);
 }
 
 @theme {

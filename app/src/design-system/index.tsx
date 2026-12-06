@@ -2,6 +2,7 @@ import {useState} from 'react';
 import type {ReactNode} from 'react';
 import {Heading, Theme} from '@radix-ui/themes';
 import {Link1Icon} from '@radix-ui/react-icons';
+import {cssFill} from './charts';
 
 export {
   Badge,
@@ -26,7 +27,7 @@ export {
 
 export function DesignSystem({children}: {children: ReactNode}) {
   return (
-    <Theme accentColor="gray" grayColor="slate" radius="none" panelBackground="solid">
+    <Theme accentColor="gray" grayColor="gray" radius="none" panelBackground="solid">
       {children}
     </Theme>
   );
@@ -47,7 +48,12 @@ export function SectionHeading({id, children}: {id: string; children: ReactNode}
   };
 
   return (
-    <Heading as="h3" size="5" weight="medium" className="group mb-6 border-t border-rule pt-3">
+    <Heading
+      as="h3"
+      size="5"
+      weight="medium"
+      className="group -mx-6 mb-6 border-t border-rule px-6 pt-3 sm:mx-0 sm:px-0"
+    >
       <a
         href={`#${id}`}
         className="inline-flex items-center gap-2"
@@ -70,7 +76,7 @@ export function Legend({items}: {items: {label: string; color: string}[]}) {
     <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
       {items.map(({label, color}) => (
         <div key={label} className="flex items-center gap-2">
-          <span className="h-3 w-3" style={{backgroundColor: color}} />
+          <span className="h-3 w-3" style={{background: cssFill(color)}} />
           <span>{label}</span>
         </div>
       ))}

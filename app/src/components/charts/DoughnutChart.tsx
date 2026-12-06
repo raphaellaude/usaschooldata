@@ -71,7 +71,6 @@ const DoughnutChartInner = ({
               pieValue={d => d.value}
               outerRadius={radius}
               innerRadius={radius - donutThickness}
-              padAngle={0.005}
             >
               {pie => {
                 return pie.arcs.map((arc, index) => {
@@ -83,12 +82,7 @@ const DoughnutChartInner = ({
 
                   return (
                     <g key={`arc-${label}`}>
-                      <path
-                        d={arcPath}
-                        fill={getColor(label, index)}
-                        stroke="white"
-                        strokeWidth={2}
-                      />
+                      <path d={arcPath} fill={getColor(label, index)} />
                       {hasSpaceForLabel && (
                         <text
                           x={centroidX}
