@@ -1,5 +1,6 @@
 import {useState, useEffect, useMemo} from 'react';
-import {Link, useSearchParams} from 'react-router-dom';
+import {Link as RouterLink, useSearchParams} from 'react-router-dom';
+import {Button, Callout, Link, Select, Spinner, Table, Text, TextField} from '../design-system';
 import {useSchoolSearch} from '../hooks/useSchoolSearch';
 import type {SearchFilters, SchoolSearchResult} from '../hooks/useSchoolSearch';
 import {useDuckDB} from '../hooks/useDuckDB';
@@ -82,12 +83,41 @@ const US_STATES = [
 
 const columnHelper = createColumnHelper<SchoolSearchResult>();
 
+const ALL = 'all';
+
+const FilterSelect = ({
+  value,
+  allLabel,
+  options,
+  onChange,
+}: {
+  value: string | number | undefined;
+  allLabel: string;
+  options: {value: string | number; label: string}[];
+  onChange: (value: string | undefined) => void;
+}) => (
+  <Select.Root
+    value={value === undefined ? ALL : String(value)}
+    onValueChange={v => onChange(v === ALL ? undefined : v)}
+  >
+    <Select.Trigger />
+    <Select.Content position="popper">
+      <Select.Item value={ALL}>{allLabel}</Select.Item>
+      {options.map(option => (
+        <Select.Item key={option.value} value={String(option.value)}>
+          {option.label}
+        </Select.Item>
+      ))}
+    </Select.Content>
+  </Select.Root>
+);
+
 const FilterChip = ({label, onRemove}: {label: string; onRemove: () => void}) => (
-  <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-800 text-sm rounded">
+  <span className="inline-flex items-center gap-1 border border-rule bg-white px-2 py-0.5 text-sm text-ink">
     {label}
     <button
       onClick={onRemove}
-      className="hover:text-blue-600 ml-1"
+      className="ml-1 cursor-pointer text-muted hover:text-red"
       aria-label={`Remove ${label} filter`}
     >
       ×
@@ -122,16 +152,12 @@ export default function Home() {
         cell: info => (
           <span className="flex items-center gap-2">
             {info.row.original.ncessch.length === 7 ? (
-              <svg
-                viewBox="0 0 64 64"
-                className="h-4 w-4 shrink-0 fill-gray-700"
-                aria-label="District"
-              >
+              <svg viewBox="0 0 64 64" className="h-4 w-4 shrink-0 fill-ink" aria-label="District">
                 <title>District</title>
                 <path
                   d="M4.6,17.2c-.4-1.4.4-2.8,1.8-3.3L21,8.6c.9-.3,1.9-.1,2.6.6l4.2,4.1c.8.8,2,1,3,.5l12.6-6.6c1-.5,2.3-.4,3.1.4l10.8,9.7c.9.8,1.1,2,.6,3l-4.3,9.1c-.4.8-.4,1.8.1,2.6l6.3,10.6c.7,1.2.4,2.7-.7,3.5L45,57.7c-.8.6-1.8.7-2.7.3l-11.6-5c-.7-.3-1.5-.3-2.2,0l-14.6,6.6c-1.6.7-3.4-.3-3.6-2l-2-15.2c-.1-.6-.3-1.1-.7-1.5L3.4,35.6c-.8-.9-.9-2.2-.3-3.2l2.7-4.4c.4-.6.5-1.4.3-2.1Z"
                   fill="none"
-                  className="stroke-gray-700"
+                  className="stroke-ink"
                   strokeWidth="8"
                   strokeLinejoin="round"
                   transform="translate(32 33) scale(.88) translate(-32 -33)"
@@ -141,11 +167,7 @@ export default function Home() {
                 <circle cx="25" cy="43" r="4.6" />
               </svg>
             ) : (
-              <svg
-                viewBox="0 0 64 64"
-                className="h-4 w-4 shrink-0 fill-gray-700"
-                aria-label="School"
-              >
+              <svg viewBox="0 0 64 64" className="h-4 w-4 shrink-0 fill-ink" aria-label="School">
                 <title>School</title>
                 <path d="M30.2,10.6V2.9c0-1.1,1.1-1.8,2.1-1.3l9.4,4.6c1,.5,1,1.9,0,2.4l-7.9,3.6Z" />
                 <path d="M5.1,30.4L29.7,11c1.4-1.1,3.3-1.1,4.7,0l24.5,19.4c1.5,1.2.7,3.6-1.2,3.6H6.3c-1.9,0-2.7-2.4-1.2-3.6Z" />
@@ -155,11 +177,12 @@ export default function Home() {
                 />
               </svg>
             )}
-            <Link
-              to={`/profiles/${info.row.original.ncessch}?year=${info.row.original.school_year}`}
-              className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
-            >
-              {info.getValue()}
+            <Link asChild weight="medium">
+              <RouterLink
+                to={`/profiles/${info.row.original.ncessch}?year=${info.row.original.school_year}`}
+              >
+                {info.getValue()}
+              </RouterLink>
             </Link>
           </span>
         ),
@@ -168,11 +191,10 @@ export default function Home() {
         header: 'District',
         cell: info =>
           info.getValue() ? (
-            <Link
-              to={`/profiles/${info.row.original.ncessch.slice(0, 7)}`}
-              className="text-blue-600 hover:text-blue-800 hover:underline"
-            >
-              {info.getValue()}
+            <Link asChild>
+              <RouterLink to={`/profiles/${info.row.original.ncessch.slice(0, 7)}`}>
+                {info.getValue()}
+              </RouterLink>
             </Link>
           ) : (
             '—'
@@ -207,111 +229,68 @@ export default function Home() {
   return (
     <div className="max-w-5xl mx-auto px-6 py-8">
       <div className="text-left mb-8">
-        {dbLoading && <div className="text-gray-600 mb-4">Setting things up...</div>}
+        {dbLoading && <Text className="mb-4 block text-muted">Setting things up...</Text>}
         {dbError && (
-          <div className="text-red-600 mb-4 p-4 bg-red-50 rounded-lg">Error: {dbError}</div>
+          <Callout.Root color="red" className="mb-4">
+            <Callout.Text>Error: {dbError}</Callout.Text>
+          </Callout.Root>
         )}
         {isInitialized && (
           <div>
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search for schools or districts by name..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
+            <TextField.Root
+              size="3"
+              placeholder="Search for schools or districts by name..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+            >
               {isSearching && (
-                <div className="absolute right-3 top-3">
-                  <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full"></div>
-                </div>
+                <TextField.Slot side="right">
+                  <Spinner />
+                </TextField.Slot>
               )}
-            </div>
+            </TextField.Root>
 
-            {/* Filters - Inline dropdowns */}
             <div className="mt-3 flex flex-wrap gap-3">
-              <select
-                value={filters.kind || ''}
-                onChange={e =>
-                  setFilters(prev => ({
-                    ...prev,
-                    kind: (e.target.value || undefined) as SearchFilters['kind'],
-                  }))
+              <FilterSelect
+                value={filters.kind}
+                allLabel="Schools & districts"
+                options={[
+                  {value: 'school', label: 'Schools'},
+                  {value: 'district', label: 'Districts'},
+                ]}
+                onChange={v => setFilters(prev => ({...prev, kind: v as SearchFilters['kind']}))}
+              />
+              <FilterSelect
+                value={filters.stateCode}
+                allLabel="State"
+                options={US_STATES.map(state => ({value: state.code, label: state.name}))}
+                onChange={v => setFilters(prev => ({...prev, stateCode: v}))}
+              />
+              <FilterSelect
+                value={filters.schoolLevel}
+                allLabel="Level"
+                options={SCHOOL_LEVELS}
+                onChange={v => setFilters(prev => ({...prev, schoolLevel: v}))}
+              />
+              <FilterSelect
+                value={filters.schoolType}
+                allLabel="Type"
+                options={SCHOOL_TYPES}
+                onChange={v =>
+                  setFilters(prev => ({...prev, schoolType: v ? Number(v) : undefined}))
                 }
-                className="px-2 py-1.5 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="">Schools & districts</option>
-                <option value="school">Schools</option>
-                <option value="district">Districts</option>
-              </select>
-              <select
-                value={filters.stateCode || ''}
-                onChange={e =>
-                  setFilters(prev => ({
-                    ...prev,
-                    stateCode: e.target.value || undefined,
-                  }))
-                }
-                className="px-2 py-1.5 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="">State</option>
-                {US_STATES.map(state => (
-                  <option key={state.code} value={state.code}>
-                    {state.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={filters.schoolLevel || ''}
-                onChange={e =>
-                  setFilters(prev => ({
-                    ...prev,
-                    schoolLevel: e.target.value || undefined,
-                  }))
-                }
-                className="px-2 py-1.5 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="">Level</option>
-                {SCHOOL_LEVELS.map(level => (
-                  <option key={level.value} value={level.value}>
-                    {level.label}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={filters.schoolType || ''}
-                onChange={e =>
-                  setFilters(prev => ({
-                    ...prev,
-                    schoolType: e.target.value ? Number(e.target.value) : undefined,
-                  }))
-                }
-                className="px-2 py-1.5 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="">Type</option>
-                {SCHOOL_TYPES.map(type => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={filters.charter || ''}
-                onChange={e =>
-                  setFilters(prev => ({
-                    ...prev,
-                    charter: e.target.value || undefined,
-                  }))
-                }
-                className="px-2 py-1.5 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="">All schools</option>
-                <option value="No">Regular schools</option>
-                <option value="Yes">Charter schools</option>
-              </select>
+              />
+              <FilterSelect
+                value={filters.charter}
+                allLabel="All schools"
+                options={[
+                  {value: 'No', label: 'Regular schools'},
+                  {value: 'Yes', label: 'Charter schools'},
+                ]}
+                onChange={v => setFilters(prev => ({...prev, charter: v}))}
+              />
             </div>
 
-            {/* Filter chips row */}
             {hasActiveFilters && (
               <div className="flex flex-wrap items-center gap-2 mt-3">
                 {filters.kind && (
@@ -348,71 +327,70 @@ export default function Home() {
                     onRemove={() => setFilters(prev => ({...prev, charter: undefined}))}
                   />
                 )}
-                <button
-                  onClick={() => setFilters({})}
-                  className="text-sm text-gray-500 hover:text-gray-700 ml-2"
-                >
+                <Button variant="ghost" size="1" onClick={() => setFilters({})} className="ml-2">
                   Clear all
-                </button>
-                <span className="ml-auto text-sm text-gray-500">{results.length} results</span>
+                </Button>
+                <Text size="2" className="ml-auto text-muted">
+                  {results.length} results
+                </Text>
               </div>
             )}
 
-            {/* Result count when no active filters */}
             {results.length > 0 && !hasActiveFilters && (
-              <div className="text-sm text-gray-500 mt-2">{results.length} results</div>
+              <Text as="div" size="2" className="mt-2 text-muted">
+                {results.length} results
+              </Text>
             )}
 
             {searchError && (
-              <div className="mt-3 text-red-600 p-4 bg-red-50 rounded-lg">Error: {searchError}</div>
+              <Callout.Root color="red" className="mt-3">
+                <Callout.Text>Error: {searchError}</Callout.Text>
+              </Callout.Root>
             )}
 
             {searchQuery.length > 0 && searchQuery.length < 3 && !hasActiveFilters && (
-              <div className="mt-3 text-gray-500 text-sm">Type at least 3 characters to search</div>
+              <Text as="div" size="2" className="mt-3 text-muted">
+                Type at least 3 characters to search
+              </Text>
             )}
 
             {results.length > 0 && (
-              <div className="mt-3 bg-white rounded-lg shadow-md overflow-hidden">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    {table.getHeaderGroups().map(headerGroup => (
-                      <tr key={headerGroup.id}>
-                        {headerGroup.headers.map(header => (
-                          <th
-                            key={header.id}
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(header.column.columnDef.header, header.getContext())}
-                          </th>
-                        ))}
-                      </tr>
-                    ))}
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {table.getRowModel().rows.map(row => (
-                      <tr key={row.id} className="hover:bg-gray-50">
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id} className="px-6 py-4 text-sm">
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Table.Root variant="surface" className="mt-3">
+                <Table.Header>
+                  {table.getHeaderGroups().map(headerGroup => (
+                    <Table.Row key={headerGroup.id}>
+                      {headerGroup.headers.map(header => (
+                        <Table.ColumnHeaderCell key={header.id}>
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(header.column.columnDef.header, header.getContext())}
+                        </Table.ColumnHeaderCell>
+                      ))}
+                    </Table.Row>
+                  ))}
+                </Table.Header>
+                <Table.Body>
+                  {table.getRowModel().rows.map(row => (
+                    <Table.Row key={row.id}>
+                      {row.getVisibleCells().map(cell => (
+                        <Table.Cell key={cell.id}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </Table.Cell>
+                      ))}
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Root>
             )}
 
             {(searchQuery.length >= 3 || hasActiveFilters) &&
               results.length === 0 &&
               !isSearching && (
-                <div className="mt-3 text-gray-500 p-4 bg-gray-50 rounded-lg">
+                <Text as="div" className="mt-3 border border-rule bg-white p-4 text-muted">
                   No schools found
                   {searchQuery.length >= 3 && ` matching "${searchQuery}"`}
                   {hasActiveFilters && ' with the selected filters'}
-                </div>
+                </Text>
               )}
           </div>
         )}

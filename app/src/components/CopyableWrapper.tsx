@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {CopyIcon, CheckIcon, CodeIcon} from '@radix-ui/react-icons';
 import Papa from 'papaparse';
-import Button from './ui/Button';
+import {Button} from '../design-system';
 
 interface CopyableWrapperProps {
   children: React.ReactNode;
@@ -36,24 +36,24 @@ export default function CopyableWrapper({
       {children}
       {sql && showSQL && (
         <div className="relative mt-4">
-          <pre className="max-h-96 overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-4 pt-12 text-xs text-gray-800">
+          <pre className="max-h-96 overflow-auto border border-rule bg-white p-4 pt-12 font-mono text-xs text-ink">
             {sql}
           </pre>
           <Button
             variant="outline"
-            size="sm"
+            size="1"
             onClick={() => handleCopy('sql')}
-            className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm shadow-sm"
+            className="absolute top-2 right-2 bg-white"
             title="Copy SQL"
           >
             {copied === 'sql' ? (
               <>
-                <CheckIcon className="h-3 w-3 mr-1" />
+                <CheckIcon className="h-3 w-3" />
                 Copied
               </>
             ) : (
               <>
-                <CopyIcon className="h-3 w-3 mr-1" />
+                <CopyIcon className="h-3 w-3" />
                 Copy SQL
               </>
             )}
@@ -64,30 +64,30 @@ export default function CopyableWrapper({
         {sql && (
           <Button
             variant="outline"
-            size="sm"
+            size="1"
             onClick={() => setShowSQL(!showSQL)}
-            className="bg-white/90 backdrop-blur-sm shadow-sm"
+            className="bg-white"
             title={showSQL ? 'Hide SQL' : `Show the SQL behind ${filename}`}
           >
-            <CodeIcon className="h-3 w-3 mr-1" />
+            <CodeIcon className="h-3 w-3" />
             {showSQL ? 'Hide SQL' : 'SQL'}
           </Button>
         )}
         <Button
           variant="outline"
-          size="sm"
+          size="1"
           onClick={() => handleCopy('csv')}
-          className="bg-white/90 backdrop-blur-sm shadow-sm"
+          className="bg-white"
           title={`Copy ${filename} as CSV`}
         >
           {copied === 'csv' ? (
             <>
-              <CheckIcon className="h-3 w-3 mr-1" />
+              <CheckIcon className="h-3 w-3" />
               Copied
             </>
           ) : (
             <>
-              <CopyIcon className="h-3 w-3 mr-1" />
+              <CopyIcon className="h-3 w-3" />
               Copy CSV
             </>
           )}

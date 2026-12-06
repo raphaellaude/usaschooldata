@@ -1,6 +1,8 @@
+import {Link} from '../design-system';
+
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-300 mt-auto">
+    <footer className="border-t border-rule bg-white mt-auto">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Icon Links Section */}
         <div className="flex justify-start mb-6">
@@ -8,7 +10,7 @@ export default function Footer() {
             href="https://github.com/raphaellaude/usa-school-data"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-col items-start gap-2 text-gray-700 hover:text-gray-900 transition-colors"
+            className="flex flex-col items-start gap-2 text-ink hover:text-blue transition-colors"
           >
             <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -22,7 +24,7 @@ export default function Footer() {
         </div>
 
         {/* Description Section */}
-        <div className="text-left text-sm text-gray-600 max-w-3xl">
+        <div className="text-left text-sm text-muted max-w-3xl">
           <p>
             USA School Data is a free, open-source project for navigating and visualizing NCES
             Common Core of Data (CCD) school enrollment data. Enrollment data is available for
@@ -31,17 +33,17 @@ export default function Footer() {
         </div>
 
         {/* Data Source Attribution */}
-        <div className="mt-4 pt-4 border-t border-gray-300 text-left text-sm text-gray-600">
+        <div className="mt-4 pt-4 border-t border-hairline text-left text-sm text-muted">
           <p>
             <span className="font-medium">Data Source:</span>{' '}
-            <a
+            <Link
               href="https://nces.ed.gov/ccd/files.asp"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 hover:text-blue-800 underline"
+              underline="always"
             >
               National Center for Education Statistics (NCES) Common Core of Data (CCD)
-            </a>
+            </Link>
           </p>
         </div>
       </div>

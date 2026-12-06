@@ -2,16 +2,8 @@ import {Group} from '@visx/group';
 import {Pie} from '@visx/shape';
 import {ParentSize} from '@visx/responsive';
 
-// Default color palette
-const DEFAULT_COLORS = [
-  '#87789c', // American Indian or Alaska Native
-  '#5eab46', // Asian
-  '#ffd400', // Black or African American
-  '#f181b3', // Hispanic/Latino
-  '#f04e23', // Native Hawaiian or Other Pacific Islander
-  '#6b4725', // Two or more races
-  '#2b87c8', // White
-];
+import {Legend} from '../../design-system';
+import {CATEGORICAL, FONT_FAMILY, INK, labelFill} from '../../design-system/charts';
 
 interface DoughnutData {
   label: string;
@@ -53,7 +45,7 @@ const DoughnutChartInner = ({
           justifyContent: 'center',
         }}
       >
-        <p>No data available</p>
+        <p className="text-muted">No data available</p>
       </div>
     );
   }
@@ -63,8 +55,7 @@ const DoughnutChartInner = ({
     if (colorMapping && colorMapping[label]) {
       return colorMapping[label];
     }
-    // Use default colors cycling through the palette
-    return DEFAULT_COLORS[index % DEFAULT_COLORS.length];
+    return CATEGORICAL[index % CATEGORICAL.length];
   };
 
   const total = filteredData.reduce((sum, d) => sum + d.value, 0);
@@ -79,8 +70,6 @@ const DoughnutChartInner = ({
               pieValue={d => d.value}
               outerRadius={radius}
               innerRadius={radius - donutThickness}
-              cornerRadius={3}
-              padAngle={0.005}
             >
               {pie => {
                 return pie.arcs.map((arc, index) => {
@@ -89,18 +78,20 @@ const DoughnutChartInner = ({
                   const hasSpaceForLabel = arc.endAngle - arc.startAngle >= 0.1;
                   const arcPath = pie.path(arc) || '';
                   const percentage = ((value / total) * 100).toFixed(1);
+                  const color = getColor(label, index);
 
                   return (
                     <g key={`arc-${label}`}>
-                      <path d={arcPath} fill={getColor(label, index)} stroke="white" strokeWidth={2} />
+                      <path d={arcPath} fill={color} stroke={INK} strokeWidth={1} />
                       {hasSpaceForLabel && (
                         <text
                           x={centroidX}
                           y={centroidY}
                           dy=".33em"
                           fontSize={12}
-                          fontWeight="bold"
-                          fill="white"
+                          fontWeight={500}
+                          fontFamily={FONT_FAMILY}
+                          fill={labelFill(color)}
                           textAnchor="middle"
                           pointerEvents="none"
                         >
@@ -117,8 +108,10 @@ const DoughnutChartInner = ({
               x={0}
               y={0}
               dy=".33em"
-              fontSize={16}
-              fontWeight="bold"
+              fontSize={20}
+              fontWeight={500}
+              fontFamily="'Jost Variable', sans-serif"
+              fill={INK}
               textAnchor="middle"
               pointerEvents="none"
             >
@@ -126,12 +119,13 @@ const DoughnutChartInner = ({
             </text>
             <text
               x={0}
-              y={18}
+              y={20}
               dy=".33em"
               fontSize={12}
+              fontFamily={FONT_FAMILY}
               textAnchor="middle"
               pointerEvents="none"
-              fill="#666"
+              fill={INK}
             >
               Total
             </text>
@@ -140,20 +134,10 @@ const DoughnutChartInner = ({
       </div>
 
       {/* Legend - now part of normal flow */}
-      <div className="flex justify-center mt-4 gap-4 flex-wrap">
-        {filteredData.map(({label}, index) => (
-          <div key={label} className="flex items-center gap-2">
-            <div
-              style={{
-                width: '12px',
-                height: '12px',
-                backgroundColor: getColor(label, index),
-                borderRadius: '2px',
-              }}
-            />
-            <span className="text-sm">{label}</span>
-          </div>
-        ))}
+      <div className="mt-4">
+        <Legend
+          items={filteredData.map(({label}, index) => ({label, color: getColor(label, index)}))}
+        />
       </div>
     </div>
   );

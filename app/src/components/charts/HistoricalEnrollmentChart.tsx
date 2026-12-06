@@ -3,12 +3,23 @@ import {Group} from '@visx/group';
 import {Bar, BarStack} from '@visx/shape';
 import {scaleLinear, scaleBand, scaleOrdinal} from '@visx/scale';
 import {AxisBottom, AxisLeft} from '@visx/axis';
-import {LegendOrdinal} from '@visx/legend';
 import {ParentSize} from '@visx/responsive';
 import CopyableWrapper from '../CopyableWrapper';
 import Loading from '../Loading';
 import type {BreakdownType, HistoricalEnrollmentData} from '../../hooks/useHistoricalEnrollment';
-import {FRL_COLORS} from '../../constants';
+import {Checkbox, Legend, SegmentedControl, Slider, Text} from '../../design-system';
+import {
+  AXIS_PROPS,
+  FONT_FAMILY,
+  FRL_COLORS,
+  INK,
+  MARK_STROKE,
+  RACE_ETHNICITY_COLORS,
+  SERIES_COLOR,
+  SEX_COLORS,
+  TICK_LABEL,
+  labelFill,
+} from '../../design-system/charts';
 
 interface HistoricalEnrollmentChartProps {
   historicalData: HistoricalEnrollmentData;
@@ -29,30 +40,6 @@ const RACE_ETHNICITY_ORDER = [
   'White',
   'Not reported',
 ];
-
-// Default color palette (based on historical race/ethnicity colors)
-const DEFAULT_COLORS = [
-  '#87789c', // American Indian or Alaska Native
-  '#5eab46', // Asian
-  '#ffd400', // Black or African American
-  '#f181b3', // Hispanic/Latino
-  '#f04e23', // Native Hawaiian or Other Pacific Islander
-  '#6b4725', // Two or more races
-  '#2b87c8', // White
-];
-
-// Color palettes for different demographics
-const RACE_ETHNICITY_COLORS: Record<string, string> = {
-  'American Indian or Alaska Native': '#87789c',
-  Asian: '#5eab46',
-  'Asian or Pacific Islander': '#9bcf3c',
-  'Black or African American': '#ffd400',
-  'Hispanic/Latino': '#f181b3',
-  'Native Hawaiian or Other Pacific Islander': '#f04e23',
-  'Two or more races': '#6b4725',
-  White: '#2b87c8',
-  'Not reported': '#9ca3af',
-};
 
 interface StackedDataPoint {
   year: string;
@@ -137,11 +124,7 @@ const HistoricalEnrollmentChartInner = ({
         'Not reported': d.not_reported,
       }));
       keys = ['Male', 'Female', 'Not reported'];
-      colors = {
-        Male: DEFAULT_COLORS[0],
-        Female: DEFAULT_COLORS[1],
-        'Not reported': RACE_ETHNICITY_COLORS['Not reported'],
-      };
+      colors = SEX_COLORS;
     } else {
       const frlByYear = new Map(historicalData.frlByYear.map(d => [d.school_year, d]));
       keys = Object.keys(FRL_COLORS);
@@ -182,7 +165,7 @@ const HistoricalEnrollmentChartInner = ({
       demographicKeys: keys,
       colorScale: scaleOrdinal<string, string>({
         domain: keys,
-        range: keys.map(k => colors[k] || DEFAULT_COLORS[0]),
+        range: keys.map(k => colors[k] || SERIES_COLOR),
       }),
     };
   }, [historicalData, breakdownType, isPercentStacked]);
@@ -264,7 +247,7 @@ const HistoricalEnrollmentChartInner = ({
             justifyContent: 'center',
           }}
         >
-          <p>No historical enrollment data available</p>
+          <p className="text-muted">No historical enrollment data available</p>
         </div>
       </div>
     );
@@ -315,7 +298,8 @@ const HistoricalEnrollmentChartInner = ({
                           y={barY}
                           width={barWidth}
                           height={barHeight}
-                          fill={DEFAULT_COLORS[0]}
+                          fill={SERIES_COLOR}
+                          {...MARK_STROKE}
                         />
                         {/* Value label */}
                         {showLabel && (
@@ -329,9 +313,10 @@ const HistoricalEnrollmentChartInner = ({
                                 ? `rotate(-90 ${barX + barWidth / 2} ${labelY})`
                                 : undefined
                             }
-                            fontSize={narrowBars ? 12 : 14}
-                            fontWeight={d.year === currentYear ? 'bold' : 'normal'}
-                            fill={narrowBars ? 'white' : '#333'}
+                            fontSize={12}
+                            fontFamily={FONT_FAMILY}
+                            fontWeight={d.year === currentYear ? 700 : 400}
+                            fill={narrowBars ? '#fff' : INK}
                             pointerEvents="none"
                           >
                             {label}
@@ -385,6 +370,7 @@ const HistoricalEnrollmentChartInner = ({
                                 height={bar.height}
                                 width={bar.width}
                                 fill={bar.color}
+                                {...MARK_STROKE}
                               />
                               {shouldShowLabel &&
                                 bar.height > (narrowBars ? label.length * 7 + 4 : 15) && (
@@ -397,7 +383,8 @@ const HistoricalEnrollmentChartInner = ({
                                       narrowBars ? `rotate(-90 ${labelX} ${labelY})` : undefined
                                     }
                                     fontSize={12}
-                                    fill="white"
+                                    fontFamily={FONT_FAMILY}
+                                    fill={labelFill(bar.color)}
                                     pointerEvents="none"
                                   >
                                     {label}
@@ -414,15 +401,8 @@ const HistoricalEnrollmentChartInner = ({
                 {/* Y Axis */}
                 <AxisLeft
                   scale={yScale}
-                  stroke="#333"
-                  tickStroke="#333"
-                  tickLabelProps={{
-                    fontSize: 14,
-                    textAnchor: 'end',
-                    dy: '0.33em',
-                    dx: '-0.25em',
-                    fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-                  }}
+                  {...AXIS_PROPS}
+                  tickLabelProps={{...TICK_LABEL, textAnchor: 'end', dy: '0.33em', dx: '-0.25em'}}
                   tickFormat={value => {
                     if (isPercentStacked) {
                       return `${value}%`;
@@ -437,15 +417,13 @@ const HistoricalEnrollmentChartInner = ({
                 <AxisBottom
                   top={innerHeight}
                   scale={xScale}
-                  stroke="#333"
-                  tickStroke="transparent"
+                  {...AXIS_PROPS}
+                  hideTicks
                   tickLabelProps={tickValue => ({
-                    fontSize: 14,
+                    ...TICK_LABEL,
                     textAnchor: 'middle',
                     dy: '0.33em',
-                    fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-                    // Bold the current year
-                    fontWeight: tickValue === currentYear ? 'bold' : 'normal',
+                    fontWeight: tickValue === currentYear ? 700 : 400,
                   })}
                   tickFormat={value => {
                     // Show shortened year format (e.g., "2023-2024" -> "23-24")
@@ -465,26 +443,8 @@ const HistoricalEnrollmentChartInner = ({
 
           {/* Legend (only show for breakdown views) */}
           {breakdownType !== 'none' && demographicKeys.length > 0 && (
-            <div className="mt-4 flex justify-center">
-              <LegendOrdinal scale={colorScale} direction="row" labelMargin="0 20px 0 0">
-                {labels => (
-                  <div className="flex flex-wrap gap-4 text-sm">
-                    {labels.map((label, i) => (
-                      <div key={`legend-${i}`} className="flex items-center gap-2">
-                        <div
-                          style={{
-                            width: 16,
-                            height: 16,
-                            backgroundColor: label.value,
-                            borderRadius: 2,
-                          }}
-                        />
-                        <span>{label.text}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </LegendOrdinal>
+            <div className="mt-4">
+              <Legend items={demographicKeys.map(key => ({label: key, color: colorScale(key)}))} />
             </div>
           )}
         </div>
@@ -515,56 +475,29 @@ const ControlButtons = ({
   setYearRange,
   isFetching,
 }: ControlButtonsProps) => {
-  const buttonClass = (isActive: boolean) =>
-    `px-3 py-1.5 text-sm rounded border transition-colors ${
-      isActive
-        ? 'bg-gray-800 text-white border-gray-800'
-        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-    }`;
-
   return (
     <>
-      <div className="flex gap-2">
-        <button
-          className={buttonClass(breakdownType === 'none')}
-          onClick={() => setBreakdownType('none')}
-        >
-          Total
-        </button>
-        <button
-          className={buttonClass(breakdownType === 'race_ethnicity')}
-          onClick={() => setBreakdownType('race_ethnicity')}
-        >
-          By Race/Ethnicity
-        </button>
-        <button
-          className={buttonClass(breakdownType === 'sex')}
-          onClick={() => setBreakdownType('sex')}
-        >
-          By Gender
-        </button>
-        <button
-          className={buttonClass(breakdownType === 'frl')}
-          onClick={() => setBreakdownType('frl')}
-        >
-          By Lunch Eligibility
-        </button>
-      </div>
-
-      <div
-        className={`flex items-center gap-2 ml-4 ${breakdownType === 'none' ? 'invisible' : ''}`}
+      <SegmentedControl.Root
+        value={breakdownType}
+        onValueChange={value => setBreakdownType(value as BreakdownType)}
       >
-        <input
-          type="checkbox"
-          id="percent-stacked"
+        <SegmentedControl.Item value="none">Total</SegmentedControl.Item>
+        <SegmentedControl.Item value="race_ethnicity">By Race/Ethnicity</SegmentedControl.Item>
+        <SegmentedControl.Item value="sex">By Gender</SegmentedControl.Item>
+        <SegmentedControl.Item value="frl">By Lunch Eligibility</SegmentedControl.Item>
+      </SegmentedControl.Root>
+
+      <Text
+        as="label"
+        size="2"
+        className={`ml-4 flex items-center gap-2 ${breakdownType === 'none' ? 'invisible' : ''}`}
+      >
+        <Checkbox
           checked={isPercentStacked}
-          onChange={e => setIsPercentStacked(e.target.checked)}
-          className="w-4 h-4 rounded border-gray-300 text-gray-800 focus:ring-gray-500"
+          onCheckedChange={checked => setIsPercentStacked(checked === true)}
         />
-        <label htmlFor="percent-stacked" className="text-sm text-gray-700 cursor-pointer">
-          Show as 100% stacked
-        </label>
-      </div>
+        Show as 100% stacked
+      </Text>
 
       {yearRange && schoolYears.length > 1 && (
         <YearRangeSlider
@@ -577,15 +510,6 @@ const ControlButtons = ({
     </>
   );
 };
-
-const RANGE_INPUT_CLASS =
-  'pointer-events-none absolute inset-0 h-4 w-full appearance-none bg-transparent ' +
-  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 ' +
-  '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer ' +
-  '[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gray-800 ' +
-  '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 ' +
-  '[&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full ' +
-  '[&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-gray-800';
 
 const shortYear = (year: string) => `${year.slice(0, 4)}-${year.slice(-2)}`;
 
@@ -600,47 +524,24 @@ const YearRangeSlider = ({
   setYearRange: (range: [string, string]) => void;
   isFetching: boolean;
 }) => {
-  const last = schoolYears.length - 1;
   const lo = Math.max(0, schoolYears.indexOf(yearRange[0]));
   const hi = Math.max(lo, schoolYears.indexOf(yearRange[1]));
-  const pct = (i: number) => (i / last) * 100;
 
   return (
-    <div className="flex items-center gap-3 text-sm text-gray-700 ml-auto">
+    <div className="ml-auto flex items-center gap-3 text-sm text-ink">
       <Loading className={isFetching ? '' : 'invisible'} />
       <span className="tabular-nums">{shortYear(schoolYears[lo])}</span>
-      <div className="relative h-4 w-56">
-        <div className="absolute inset-x-2 top-1/2 h-1 -translate-y-1/2 rounded bg-gray-200">
-          <div
-            className="absolute h-full rounded bg-gray-800"
-            style={{left: `${pct(lo)}%`, right: `${100 - pct(hi)}%`}}
-          />
-        </div>
-        <input
-          type="range"
-          aria-label="First school year"
-          min={0}
-          max={last}
-          value={lo}
-          onChange={e =>
-            setYearRange([schoolYears[Math.min(+e.target.value, hi)], schoolYears[hi]])
-          }
-          className={RANGE_INPUT_CLASS}
-          style={{zIndex: lo === last ? 2 : 1}}
-        />
-        <input
-          type="range"
-          aria-label="Last school year"
-          min={0}
-          max={last}
-          value={hi}
-          onChange={e =>
-            setYearRange([schoolYears[lo], schoolYears[Math.max(+e.target.value, lo)]])
-          }
-          className={RANGE_INPUT_CLASS}
-          style={{zIndex: 1}}
-        />
-      </div>
+      <Slider
+        size="1"
+        className="w-56"
+        min={0}
+        max={schoolYears.length - 1}
+        step={1}
+        minStepsBetweenThumbs={0}
+        value={[lo, hi]}
+        onValueChange={([a, b]) => setYearRange([schoolYears[a], schoolYears[b]])}
+        aria-label="School year range"
+      />
       <span className="tabular-nums">{shortYear(schoolYears[hi])}</span>
     </div>
   );

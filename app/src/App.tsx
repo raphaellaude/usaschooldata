@@ -3,20 +3,23 @@ import Home from './components/Home';
 import Profile from './components/Profile';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import {DesignSystem} from './design-system';
 
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-white flex flex-col">
-        <Header />
-        <main className="flex-grow">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/profiles/:id" element={<Profile />} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
+      <DesignSystem>
+        <div className="min-h-screen flex flex-col">
+          <Header />
+          <main className="flex-grow">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/profiles/:id" element={<Profile />} />
+            </Routes>
+          </main>
+          <Footer />
+        </div>
+      </DesignSystem>
     </Router>
   );
 }

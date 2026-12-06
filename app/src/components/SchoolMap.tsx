@@ -8,11 +8,12 @@ import {Protocol} from 'pmtiles';
 import layers from 'protomaps-themes-base';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {BASEMAP_URL} from '../constants';
+import {INK, RED} from '../design-system/charts';
 
 setWorkerUrl(workerUrl);
 addProtocol('pmtiles', new Protocol().tile);
 
-const SCHOOL_COLOR = '#2563eb';
+const SCHOOL_COLOR = RED;
 
 interface SchoolMapProps {
   ncesCode: string;
@@ -97,7 +98,7 @@ export default function SchoolMap({ncesCode, bounds, insetRef, columnRef}: Schoo
             filter: ['!', inDistrict],
             paint: {
               'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1.5, 14, 5],
-              'circle-color': '#6b7280',
+              'circle-color': INK,
               'circle-stroke-color': '#ffffff',
               'circle-stroke-width': 1,
             },

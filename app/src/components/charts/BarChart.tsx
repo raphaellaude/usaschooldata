@@ -4,16 +4,14 @@ import {scaleLinear, scaleBand} from '@visx/scale';
 import {AxisBottom, AxisLeft} from '@visx/axis';
 import {ParentSize} from '@visx/responsive';
 
-// Default color palette
-const DEFAULT_COLORS = [
-  '#87789c', // American Indian or Alaska Native
-  '#5eab46', // Asian
-  '#ffd400', // Black or African American
-  '#f181b3', // Hispanic/Latino
-  '#f04e23', // Native Hawaiian or Other Pacific Islander
-  '#6b4725', // Two or more races
-  '#2b87c8', // White
-];
+import {
+  AXIS_PROPS,
+  FONT_FAMILY,
+  INK,
+  MARK_STROKE,
+  SERIES_COLOR,
+  TICK_LABEL,
+} from '../../design-system/charts';
 
 interface BarData {
   label: string;
@@ -46,7 +44,7 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
           justifyContent: 'center',
         }}
       >
-        <p>No data available</p>
+        <p className="text-muted">No data available</p>
       </div>
     );
   }
@@ -70,8 +68,7 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
     if (colorMapping && colorMapping[label]) {
       return colorMapping[label];
     }
-    // Non-stacked bar charts should use a single color
-    return DEFAULT_COLORS[0];
+    return SERIES_COLOR;
   };
 
   // Shorten labels for display
@@ -124,6 +121,7 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
                   width={barWidth}
                   height={barHeight}
                   fill={getColor(d.label)}
+                  {...MARK_STROKE}
                 />
                 {/* Value labels on top of bars (only show if value > 0) */}
                 {d.value > 0 && (
@@ -131,9 +129,10 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
                     x={barX + barWidth / 2}
                     y={barY - 5}
                     textAnchor="middle"
-                    fontSize={14}
-                    fontWeight="bold"
-                    fill="#333"
+                    fontSize={12}
+                    fontWeight={500}
+                    fontFamily={FONT_FAMILY}
+                    fill={INK}
                   >
                     {d.value.toLocaleString()}
                   </text>
@@ -145,15 +144,8 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
           {/* Y Axis */}
           <AxisLeft
             scale={yScale}
-            stroke="#333"
-            tickStroke="#333"
-            tickLabelProps={{
-              fontSize: 14,
-              textAnchor: 'end',
-              dy: '0.33em',
-              dx: '-0.25em',
-              fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-            }}
+            {...AXIS_PROPS}
+            tickLabelProps={{...TICK_LABEL, textAnchor: 'end', dy: '0.33em', dx: '-0.25em'}}
             tickFormat={value =>
               Number(value).toLocaleString(undefined, {
                 notation: maxValue >= 100000 ? 'compact' : 'standard',
@@ -165,14 +157,9 @@ const BarChartInner = ({data, width = 600, height = 400, colorMapping}: BarChart
           <AxisBottom
             top={innerHeight}
             scale={xScale}
-            stroke="#333"
-            tickStroke="transparent"
-            tickLabelProps={{
-              fontSize: 14,
-              textAnchor: 'middle',
-              dy: '0.33em',
-              fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-            }}
+            {...AXIS_PROPS}
+            hideTicks
+            tickLabelProps={{...TICK_LABEL, textAnchor: 'middle', dy: '0.33em'}}
             tickFormat={value => shortenLabel(value as string)}
           />
         </Group>
