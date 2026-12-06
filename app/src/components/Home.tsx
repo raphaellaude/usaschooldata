@@ -164,6 +164,20 @@ export default function Home() {
           </span>
         ),
       }),
+      columnHelper.accessor('lea_name', {
+        header: 'District',
+        cell: info =>
+          info.getValue() ? (
+            <Link
+              to={`/profiles/${info.row.original.ncessch.slice(0, 7)}`}
+              className="text-blue-600 hover:text-blue-800 hover:underline"
+            >
+              {info.getValue()}
+            </Link>
+          ) : (
+            '—'
+          ),
+      }),
       columnHelper.accessor('state_code', {
         header: 'State',
         cell: info => info.getValue(),
@@ -202,7 +216,7 @@ export default function Home() {
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search for schools by name..."
+                placeholder="Search for schools or districts by name..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -380,7 +394,7 @@ export default function Home() {
                     {table.getRowModel().rows.map(row => (
                       <tr key={row.id} className="hover:bg-gray-50">
                         {row.getVisibleCells().map(cell => (
-                          <td key={cell.id} className="px-6 py-4 whitespace-nowrap text-sm">
+                          <td key={cell.id} className="px-6 py-4 text-sm">
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </td>
                         ))}
