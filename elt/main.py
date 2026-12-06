@@ -267,16 +267,12 @@ def districts():
     with open(str(SCHEMAS_DIR / "config.yml")) as f:
         config = yaml.safe_load(f.read())
 
-    lea_reads = []
-    for yr in MEMBERSHIP_ALL_YEARS:
-        zip_path = (
-            Path(DIRECTORY) / "raw" / "directory" / config["directory"][yr]["zip_name"]
-        )
-        csv = get_all_csvs_in_zip(zip_path)[0]
-        clean_csv_to_utf8(csv)
-        lea_reads.append(
-            f"SELECT LEAID AS leaid, LEA_NAME AS name, '{yr}' AS yr FROM read_csv('{csv}', all_varchar = true)"
-        )
+    lea_reads = [
+        f"SELECT LEAID AS leaid, LEA_NAME AS name, '{yr}' AS yr FROM "
+        + source_relation("directory", yr, config, ", all_varchar = true")
+        for yr in config["directory"]
+        if yr not in config["universe"]
+    ]
 
     conn.execute(f"""
     CREATE TABLE districts AS
