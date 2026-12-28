@@ -1,11 +1,10 @@
 import * as duckdb from '@duckdb/duckdb-wasm';
 import * as arrow from 'apache-arrow';
-import duckdb_wasm from '@duckdb/duckdb-wasm/dist/duckdb-base.wasm?url';
 import base_worker from '@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js?url';
 
 const MANUAL_BUNDLES: duckdb.DuckDBBundles = {
   base: {
-    mainModule: duckdb_wasm,
+    mainModule: import.meta.env.DUCKDB_WASM_URL,
     mainWorker: base_worker,
   },
 };
