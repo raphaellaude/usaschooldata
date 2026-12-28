@@ -8,5 +8,8 @@
   },
   "workers_dev": true,
   "preview_urls": true,
-  "routes": [{ "pattern": "usaschooldata.org", "custom_domain": true }]
+  "routes": [
+    { "pattern": "usaschooldata.org", "custom_domain": true },
+    { "pattern": "www.usaschooldata.org", "custom_domain": true }
+  ]
 }
